@@ -17,10 +17,14 @@ export function useAnimationPlayer(
   onPlaybackComplete?: () => void,
   resetKey?: string,
   stageElementRef?: React.RefObject<HTMLDivElement | null>,
+  engineConfig?: import('../types').EngineConfig,
 ) {
   const [animatedTransforms, setAnimatedTransforms] = useState<TransformState>(initialTransforms);
 
-  const sampleAnimation = useMemo(() => createAnimationSampler(animationData), [animationData]);
+  const sampleAnimation = useMemo(
+    () => createAnimationSampler(animationData, engineConfig),
+    [animationData, engineConfig],
+  );
 
   // Refs for the animation loop
   const stateRef = useRef(timelineState);
@@ -73,7 +77,7 @@ export function useAnimationPlayer(
   // Reset internal state completely when resetKey changes (New Preset loaded)
   useEffect(() => {
     startTimeRef.current = undefined;
-    lastTimeRef.current = 0;
+    lastTimeRef.current = stateRef.current.currentTime;
   }, [resetKey]);
 
   const activeAnimatedProperties = useMemo(() => {
@@ -92,15 +96,12 @@ export function useAnimationPlayer(
     return sampleAnimationRef.current(time, currentTimelineState.easing, activeProperties);
   }, []);
 
-  // Calculate visuals for current frame/time
-  // This runs on every render to ensure UI (sliders) match the time
-  useEffect(() => {
-    if (!timelineState.isPlaying) {
-      const animatedValues = calculateAnimatedValues(timelineState.currentTime);
-      setAnimatedTransforms({ ...initialTransforms, ...animatedValues });
-    }
-  }, [timelineState.currentTime, initialTransforms, calculateAnimatedValues, animationData, timelineState.isPlaying]);
-
+  const visible = timelineState.isPlaying
+    ? animatedTransforms
+    : {
+        ...initialTransforms,
+        ...sampleAnimation(timelineState.currentTime, timelineState.easing, activeAnimatedProperties),
+      };
   // Animation Loop
   useEffect(() => {
     if (!timelineState.isPlaying) {
@@ -139,7 +140,11 @@ export function useAnimationPlayer(
         });
       }
 
-      if (timestamp - lastUpdate > 66 || shouldStop || lastUpdate < 0) {
+      if (
+        timestamp - lastUpdate >= 1000 / useAppStore.getState().timelineState.fps - 1 ||
+        shouldStop ||
+        lastUpdate < 0
+      ) {
         setAnimatedTransforms(currentTransforms);
         useAppStore.getState().setTimelineState({
           currentTime: effectiveTime,
@@ -165,5 +170,5 @@ export function useAnimationPlayer(
     };
   }, [timelineState.isPlaying, calculateAnimatedValues, stageElementRef]);
 
-  return { animatedTransforms, calculateAnimatedValues, willChangeString };
+  return { animatedTransforms: visible, calculateAnimatedValues, willChangeString };
 }

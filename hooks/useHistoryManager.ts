@@ -8,16 +8,17 @@ import {
   restoreHistoryState,
 } from '../utils/historyState';
 
-const getInitialStack = () => {
+const getInitialStack = (initial: () => HistoryState) => {
   try {
-    return createHistoryStack(restoreHistoryState(localStorage.getItem(APP_STORAGE_KEY)));
+    const raw = localStorage.getItem(APP_STORAGE_KEY);
+    return createHistoryStack(raw ? restoreHistoryState(raw) : initial());
   } catch {
-    return createHistoryStack(createDefaultHistoryState());
+    return createHistoryStack(initial());
   }
 };
 
-export function useHistoryManager() {
-  const [stack, dispatch] = useReducer(historyReducer, undefined, getInitialStack);
+export function useHistoryManager(initial: () => HistoryState = createDefaultHistoryState) {
+  const [stack, dispatch] = useReducer(historyReducer, initial, getInitialStack);
   const isRestoringHistoryRef = useRef(false);
 
   const currentState = stack.entries[stack.index];

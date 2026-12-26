@@ -3,25 +3,25 @@ import { useState, useCallback } from 'react';
 export function useStageDragHandlers(onFileChange: (file: File) => void) {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
 
-  const handleDragEnter = useCallback((e: React.DragEvent<HTMLLabelElement>) => {
+  const handleDragEnter = useCallback((e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDraggingOver(true);
   }, []);
 
-  const handleDragLeave = useCallback((e: React.DragEvent<HTMLLabelElement>) => {
+  const handleDragLeave = useCallback((e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDraggingOver(false);
   }, []);
 
-  const handleDragOver = useCallback((e: React.DragEvent<HTMLLabelElement>) => {
+  const handleDragOver = useCallback((e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
   }, []);
 
   const handleDrop = useCallback(
-    (e: React.DragEvent<HTMLLabelElement>) => {
+    (e: React.DragEvent<HTMLElement>) => {
       e.preventDefault();
       e.stopPropagation();
       setIsDraggingOver(false);

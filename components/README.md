@@ -1,11 +1,8 @@
 # Components
 
-React UI for CSS 3D Playground. Each file has one job.
+The editor hook supplies one history-backed document to the stage and both modes. The Easy film and Full timeline use the same key IDs, sampling and clipboard. Changes made during a captured gesture commit together.
 
-## Structure
-
-- **Root sections**: `Sidebar.tsx`, `Stage.tsx`, and `Timeline.tsx` compose the main layout.
-- **Shared controls**: `RangeControl.tsx`, `Tooltip.tsx`, and `ControlGroup.tsx` repeat across the editor.
-- **Stage elements**: `Stage*` files (`StageCard.tsx`, `StageCube.tsx`) are the objects on the stage.
-- **Renderer**: `ThreeCanvas.tsx` owns the Three.js / WebGL engine.
-- **Subtrees**: large features live in a directory. Timeline lives in `timeline/`.
+- `Stage.tsx` lays out the object, `Chrono.tsx` projects its corners, and `full/AxisHandles.tsx` draws the controls.
+- `easy/` contains pose editing. `full/` contains the numeric controls, speed editor and tracks.
+- `ThreeCanvas.tsx` loads only for a 3D model.
+- `CodeOutputPanel.tsx` displays the same string that goes to the clipboard.

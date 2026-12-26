@@ -33,7 +33,7 @@ export function documentToThreePose(input: DocumentPoseInput): ThreePose {
     position: { x: input.translateX, y: -input.translateY, z: input.translateZ },
     rotationRad: {
       x: degreesToRadians(-input.rotateX),
-      y: degreesToRadians(-input.rotateY),
+      y: degreesToRadians(input.rotateY),
       z: degreesToRadians(-input.rotateZ),
     },
     scale: { x: input.scaleX, y: input.scaleY, z: input.scaleZ },
@@ -51,7 +51,7 @@ export function documentPropertyToThreeGsap(key: string, value: number): ThreeGs
     case 'rotateX':
       return { group: 'pivot', property: 'rotation.x', value: degreesToRadians(-value) };
     case 'rotateY':
-      return { group: 'pivot', property: 'rotation.y', value: degreesToRadians(-value) };
+      return { group: 'pivot', property: 'rotation.y', value: degreesToRadians(value) };
     case 'rotateZ':
       return { group: 'pivot', property: 'rotation.z', value: degreesToRadians(-value) };
     case 'scaleX':

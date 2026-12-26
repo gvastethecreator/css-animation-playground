@@ -1,6 +1,6 @@
 # Agent rules
 
-Always-on rules for CSS 3D Playground.
+Always-on rules for CSS Animation Playground.
 
 ## Stack and workspace
 
@@ -14,12 +14,12 @@ Act as a careful senior frontend engineer. Add features, refactor, and fix bugs.
 
 ## Architecture
 
-- Root component: `App.tsx` orchestrates editable state, timeline, stage, and export. State flows down. Events flow up.
+- Root component: `App.tsx` and `hooks/useEditor.ts` orchestrate editable state, timeline, stage, and export. State flows down. Events flow up.
 - History-backed document state: `useHistoryManager` (`hooks/useHistoryManager.ts`). Owns undo/redo, snapshots, and `localStorage` for the editable document (`transforms`, `animationData`, `timelineDuration`, `trackControls`, `engineConfig`, and related fields). Any undoable user action must end in `commitChanges`.
 - Timeline document (duration, looping, direction, easing, play-on-click) is undoable. Timeline runtime (playhead, playing, preview FPS) stays in the Zustand store and does not create undo entries.
 - Stage element and media: `useStageElementManager` (`hooks/useStageElementManager.ts`). Owns the selected stage element and upload/persistence of images, video, and `.glb` / `.gltf` models.
-- Ephemeral UI and runtime: Zustand at `store/useAppStore.ts` (panel sizes, gizmo mode, selected engine, scene offsets, zoom helpers, playhead). Do not put document state here.
-- Reusable UI lives in `components/`. Timeline lives in `components/timeline/`.
+- Ephemeral UI and runtime: Zustand at `store/useAppStore.ts` (editor mode, selected engine, scene settings, playhead). Do not put document state here.
+- Reusable UI lives in `components/`. The filmstrip lives in `components/easy/` and the timeline in `components/full/`.
 - Deterministic policy lives in `utils/`. Effectful hooks and UI adapters call those modules. Playback time mapping is `utils/playbackClock.ts`. Document-to-Three pose is `utils/threeTransform.ts`. Transform/filter CSS strings are `utils/styleUtils.ts`.
 - `.glb` / `.gltf` visualization is correct only in Three.js mode. `ThreeCanvas` loads on demand.
 

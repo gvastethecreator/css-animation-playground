@@ -1,4 +1,5 @@
-import { getEasingFunction } from '../easing';
+import { speed } from './easingFunctions';
+import type { EngineConfig } from '../types';
 import type { AnimationData, EasingValue, TransformState } from '../types';
 import { lerp, lerpColor } from './mathUtils';
 
@@ -27,7 +28,7 @@ function firstIndexAtOrAfter(track: readonly { time: number }[], time: number): 
   return low;
 }
 
-export function createAnimationSampler(animationData: AnimationData): SampleAnimation {
+export function createAnimationSampler(animationData: AnimationData, engineConfig?: EngineConfig): SampleAnimation {
   const sortedAnimationData: AnimationData = {};
 
   for (const property of Object.keys(animationData) as (keyof TransformState)[]) {
@@ -61,7 +62,7 @@ export function createAnimationSampler(animationData: AnimationData): SampleAnim
 
       const segmentDuration = to.time - from.time;
       const progress = segmentDuration === 0 ? 1 : (time - from.time) / segmentDuration;
-      const easedProgress = getEasingFunction(from.easing || globalEasing)(progress);
+      const easedProgress = speed(from.easing || globalEasing, engineConfig)(progress);
 
       if (typeof from.value === 'number' && typeof to.value === 'number') {
         assignSampledValue(

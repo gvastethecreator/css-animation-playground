@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vite-plus/test';
 import { generateCodeExport } from '../utils/codeExport';
 import { createAnimationSampler } from '../utils/animationSampling';
 import { defaultTransformState, type AnimationData } from '../types';
-import { degreesToRadians } from '../utils/threeTransform';
 
 const animationData: AnimationData = {
   translateX: [
@@ -41,8 +40,26 @@ describe('generateCodeExport', () => {
       timelineState: { duration: 1000, isLooping: false, direction: 'normal', easing: 'linear' },
     });
 
-    expect(code).toContain('position.z: 40');
-    expect(code).toContain(`rotation.y: ${degreesToRadians(-90)}`);
-    expect(code).not.toContain('position.z: -40');
+    expect(code).toContain('translateZ: 40');
+    expect(code).toContain('camera.setViewOffset');
+    expect(code).toContain('rad(pose.rotateY)');
+    expect(code).toContain('pose.translateZ + oz');
+  });
+  it('uses the configured elastic curve for preview and both kinds of export', () => {
+    const engineConfig = { gsap: { easeAmplitude: 1.7, easePeriod: 0.2 }, animejs: { elasticity: 800 } };
+    const input = {
+      transforms: defaultTransformState,
+      animationData: { translateX: animationData.translateX },
+      timelineState: { duration: 1000, isLooping: false, direction: 'normal' as const, easing: 'easeOutElastic' },
+    };
+    input.animationData.translateX = input.animationData.translateX!.map((q) => ({ ...q, easing: '' }));
+    expect(createAnimationSampler(input.animationData, engineConfig)(110, 'easeOutElastic')).not.toEqual(
+      createAnimationSampler(input.animationData)(110, 'easeOutElastic'),
+    );
+    for (const engine of ['css', 'animejs', 'gsap', 'threejs'] as const) {
+      const code = generateCodeExport({ ...input, engine, engineConfig });
+      expect(code).not.toEqual(generateCodeExport({ ...input, engine }));
+      expect(code).toContain(engine === 'css' ? 'linear(' : 'const elastic');
+    }
   });
 });

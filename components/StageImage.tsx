@@ -10,6 +10,8 @@ interface StageImageProps {
   isPlaying: boolean;
   imageDataUrl: string | null;
   mediaType: StageMediaType | null;
+  onError?: () => void;
+  reduced?: boolean;
   onFileChange: (file: File) => void;
   showStageUI: boolean;
   willChangeString: string;
@@ -25,6 +27,8 @@ const StageImage = React.forwardRef<HTMLDivElement, StageImageProps>(
       isPlaying,
       imageDataUrl,
       mediaType,
+      onError,
+      reduced,
       onFileChange,
       showStageUI,
       willChangeString,
@@ -36,6 +40,12 @@ const StageImage = React.forwardRef<HTMLDivElement, StageImageProps>(
     const { isDraggingOver, handleDragEnter, handleDragLeave, handleDragOver, handleDrop } =
       useStageDragHandlers(onFileChange);
 
+    const video = React.useRef<HTMLVideoElement>(null);
+    React.useEffect(() => {
+      if (!video.current || !reduced) return;
+      if (!isPlaying) video.current.pause();
+      else void video.current.play().catch(() => {});
+    }, [reduced, isPlaying, imageDataUrl]);
     const mediaStyle: React.CSSProperties = {
       width: `${transforms.imageWidth}px`,
       maxWidth: 'initial',
@@ -62,7 +72,9 @@ const StageImage = React.forwardRef<HTMLDivElement, StageImageProps>(
             {mediaType === 'video' ? (
               <video
                 src={imageDataUrl}
-                autoPlay
+                ref={video}
+                autoPlay={!reduced || isPlaying}
+                onError={onError}
                 loop
                 muted
                 playsInline
@@ -73,6 +85,7 @@ const StageImage = React.forwardRef<HTMLDivElement, StageImageProps>(
               <img
                 src={imageDataUrl}
                 alt="User uploaded content"
+                onError={onError}
                 className="w-auto h-auto object-contain drop-shadow-2xl"
                 style={mediaStyle}
               />
@@ -81,7 +94,7 @@ const StageImage = React.forwardRef<HTMLDivElement, StageImageProps>(
         ) : (
           <label
             htmlFor="stage-file-upload"
-            className={`w-80 h-80 rounded-xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-colors ${isDraggingOver ? 'border-indigo-500 bg-indigo-500/10' : 'border-zinc-700 bg-zinc-900/50 hover:border-zinc-500'}`}
+            className={`w-80 h-80 rounded-xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-colors ${isDraggingOver ? 'border-neutral-500 bg-neutral-500/10' : 'border-zinc-700 bg-zinc-900/50 hover:border-zinc-500'}`}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
@@ -90,14 +103,14 @@ const StageImage = React.forwardRef<HTMLDivElement, StageImageProps>(
           >
             <UploadCloud
               size={48}
-              className={`transition-colors ${isDraggingOver ? 'text-indigo-400' : 'text-zinc-600'}`}
+              className={`transition-colors ${isDraggingOver ? 'text-neutral-400' : 'text-zinc-600'}`}
             />
             <p
-              className={`mt-4 font-bold text-lg transition-colors ${isDraggingOver ? 'text-indigo-300' : 'text-zinc-500'}`}
+              className={`mt-4 font-bold text-lg transition-colors ${isDraggingOver ? 'text-neutral-300' : 'text-zinc-500'}`}
             >
               Drop Image/Video here
             </p>
-            <p className={`mt-1 text-sm transition-colors ${isDraggingOver ? 'text-indigo-400' : 'text-zinc-600'}`}>
+            <p className={`mt-1 text-sm transition-colors ${isDraggingOver ? 'text-neutral-400' : 'text-zinc-600'}`}>
               or click to browse
             </p>
             <input

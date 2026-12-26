@@ -1,74 +1,5 @@
 import React from 'react';
-import {
-  Expand,
-  Vibrate,
-  FlipVertical,
-  ArrowDownToLine,
-  PartyPopper,
-  Waves,
-  Undo2,
-  Squircle,
-  HeartPulse,
-  LogIn,
-  ZoomIn,
-  Zap,
-  GitCommitHorizontal,
-  Annoyed,
-  ArrowUpFromLine,
-  ArrowLeftFromLine,
-  Rabbit,
-  ToyBrick,
-  GalleryHorizontal,
-  ArrowDownRight,
-  RadioTower,
-  BookKey,
-  MousePointerClick,
-  Wind,
-  Camera,
-  CircleDashed,
-  Rocket,
-  Palette,
-  Moon,
-  PenTool,
-  Sun,
-  Contrast,
-  View,
-  CircleSlash,
-  MoveHorizontal,
-  MoveVertical,
-  Baseline,
-  CaseSensitive,
-  ArrowLeftRight,
-  Move3d,
-  Rotate3d,
-  StretchHorizontal,
-  StretchVertical,
-  BoxSelect,
-  ChevronsRightLeft,
-  ChevronsUpDown,
-  Crosshair,
-  ScanEye,
-  Radius,
-  Feather,
-  UnfoldVertical,
-  ScanLine,
-  Lightbulb,
-  Clock,
-  Puzzle,
-  FileText,
-  Power,
-  LogOut,
-  DoorOpen,
-  Box,
-  FastForward,
-  Droplets,
-  Focus,
-  SunDim,
-  ScrollText,
-  HandMetal,
-  Bomb,
-  UnfoldHorizontal,
-} from 'lucide-react';
+import { Palette, Moon, PenTool, Sun, Contrast } from 'lucide-react';
 
 export interface TransformState {
   perspective: number;
@@ -341,103 +272,6 @@ export type AnimationData = {
   [K in keyof TransformState]?: AnimationTrack;
 };
 
-// New, more vibrant color palette
-export const PROPERTY_COLORS: Record<string, string> = {
-  perspective: '#f472b6', // Pink 400
-  perspectiveOriginX: '#ec4899', // Pink 500
-  perspectiveOriginY: '#db2777', // Pink 600
-  translateX: '#34d399', // Emerald 400
-  translateY: '#10b981', // Emerald 500
-  translateZ: '#059669', // Emerald 600
-  rotateX: '#22d3ee', // Cyan 400
-  rotateY: '#06b6d4', // Cyan 500
-  rotateZ: '#0891b2', // Cyan 600
-  scaleX: '#fbbf24', // Amber 400
-  scaleY: '#f59e0b', // Amber 500
-  scaleZ: '#d97706', // Amber 600
-  skewX: '#ef4444', // Red 500
-  skewY: '#dc2626', // Red 600
-  transformOriginX: '#a8a29e', // Stone 400
-  transformOriginY: '#78716c', // Stone 500
-  transformOriginZ: '#57534e', // Stone 600
-  // Filter & Effects colors
-  opacityEnabled: '#c084fc',
-  opacity: '#c084fc', // Purple 400
-  blurEnabled: '#67e8f9',
-  blur: '#67e8f9', // Cyan 300
-  brightnessEnabled: '#facc15',
-  brightness: '#facc15', // Yellow 400
-  contrastEnabled: '#fb923c',
-  contrast: '#fb923c', // Orange 400
-  // New Appearance colors
-  borderRadiusEnabled: '#818cf8', // Indigo 400
-  borderRadius: '#818cf8', // Indigo 400
-  dropShadowEnabled: '#f87171',
-  dropShadowX: '#f87171', // Red 400
-  dropShadowY: '#fb923c', // Orange 400
-  dropShadowBlur: '#fdba74', // Orange 300
-  dropShadowColor: '#4f46e5', // Indigo 600
-  // New Typography colors
-  fontSize: '#a78bfa', // Violet 400
-  letterSpacing: '#7dd3fc', // Sky 300
-  fontWeight: '#93c5fd', // Blue 300
-  textColor: '#fef08a', // Yellow 200
-  // New 3D Model colors
-  modelWireframe: '#fca5a5', // Red 300
-  // New Cube colors
-  cubeShowNumbers: '#d8b4fe', // Purple 300
-  cubeWireframe: '#fda4af', // Rose 300
-  // New Image colors
-  imageWidth: '#6ee7b7', // Emerald 300
-};
-
-// FIX: Added color prop to the icon type to match usage in LiveAnimationInfo
-export const PROPERTY_ICONS: Record<
-  string,
-  React.ComponentType<{ size?: number; className?: string; strokeWidth?: number; color?: string }>
-> = {
-  perspective: View,
-  opacityEnabled: Power,
-  opacity: CircleSlash,
-  blurEnabled: Power,
-  blur: Waves,
-  brightnessEnabled: Power,
-  brightness: Sun,
-  contrastEnabled: Power,
-  contrast: Contrast,
-  borderRadiusEnabled: Power,
-  borderRadius: Radius,
-  dropShadowEnabled: Power,
-  dropShadowColor: Palette,
-  dropShadowX: MoveHorizontal,
-  dropShadowY: MoveVertical,
-  dropShadowBlur: Baseline,
-  fontSize: CaseSensitive,
-  letterSpacing: ArrowLeftRight,
-  fontWeight: Baseline,
-  textColor: Palette,
-  modelWireframe: Puzzle,
-  cubeShowNumbers: FileText,
-  cubeWireframe: CircleDashed,
-  imageWidth: StretchHorizontal,
-  translateX: MoveHorizontal,
-  translateY: MoveVertical,
-  translateZ: Move3d,
-  rotateX: Rotate3d,
-  rotateY: Rotate3d,
-  rotateZ: Rotate3d,
-  scaleX: StretchHorizontal,
-  scaleY: StretchVertical,
-  scaleZ: BoxSelect,
-  skewX: ChevronsRightLeft,
-  skewY: ChevronsUpDown,
-  transformOriginX: Crosshair,
-  transformOriginY: Crosshair,
-  transformOriginZ: Move3d,
-  perspectiveOriginX: ScanEye,
-  perspectiveOriginY: ScanEye,
-};
-
 // --- ANIMATION PRESETS ---
 
 export type PresetAnimationName =
@@ -507,14 +341,6 @@ interface AnimationPreset {
     direction?: AnimationDirection;
     easing?: EasingValue;
   };
-  // FIX: Added strokeWidth to icon type to match usage in AnimationPresetPopover
-  icon: React.ComponentType<{
-    size?: number;
-    className?: string;
-    color?: string;
-    strokeWidth?: number;
-  }>;
-  iconColor: string;
   initialTransforms?: Partial<TransformState>;
 }
 
@@ -528,8 +354,6 @@ const createKeyframe = (time: number, value: number | string | boolean, easing: 
 export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
   // --- Enhanced Core Presets ---
   Grow: {
-    icon: Expand,
-    iconColor: '#a78bfa', // Violet
     initialTransforms: { dropShadowEnabled: true, brightnessEnabled: true },
     animationData: {
       scaleX: [createKeyframe(0, 1), createKeyframe(1000, 1.1)],
@@ -541,8 +365,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: true, direction: 'alternate', easing: 'easeInOut' },
   },
   Flip: {
-    icon: FlipVertical,
-    iconColor: '#22d3ee', // Cyan
     initialTransforms: { blurEnabled: true },
     animationData: {
       rotateY: [createKeyframe(0, 0, 'easeInCubic'), createKeyframe(1500, 360, 'easeOutCubic')],
@@ -552,8 +374,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1500, isLooping: true, easing: 'easeInOut' },
   },
   'Drop In': {
-    icon: ArrowDownToLine,
-    iconColor: '#34d399', // Emerald
     initialTransforms: { opacityEnabled: true, blurEnabled: true },
     animationData: {
       translateY: [createKeyframe(0, -500), createKeyframe(1200, 0)],
@@ -565,8 +385,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1500, isLooping: false, easing: 'easeOutBounce' },
   },
   Tada: {
-    icon: PartyPopper,
-    iconColor: '#f472b6', // Pink
     initialTransforms: { brightnessEnabled: true },
     animationData: {
       scaleX: [createKeyframe(0, 1), createKeyframe(100, 0.9), createKeyframe(300, 1.1), createKeyframe(1000, 1)],
@@ -591,8 +409,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeInOut' },
   },
   Heartbeat: {
-    icon: HeartPulse,
-    iconColor: '#ef4444', // Red
     initialTransforms: { dropShadowEnabled: true },
     animationData: {
       scaleX: [createKeyframe(0, 1), createKeyframe(500, 1.3)],
@@ -603,8 +419,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: true, direction: 'alternate', easing: 'easeInOut' },
   },
   ZoomIn: {
-    icon: ZoomIn,
-    iconColor: '#818cf8', // Indigo
     initialTransforms: { opacityEnabled: true, blurEnabled: true },
     animationData: {
       scaleX: [createKeyframe(0, 0), createKeyframe(800, 1)],
@@ -616,8 +430,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 800, isLooping: false, easing: 'easeOutQuint' },
   },
   Flash: {
-    icon: Zap,
-    iconColor: '#facc15', // Yellow
     initialTransforms: { brightnessEnabled: true, opacityEnabled: true },
     animationData: {
       brightness: [
@@ -639,8 +451,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
   },
   // --- New Creative Presets ---
   'Pulse Glow': {
-    icon: RadioTower,
-    iconColor: '#34d399', // Emerald
     initialTransforms: { dropShadowEnabled: true, brightnessEnabled: true },
     animationData: {
       scaleX: [createKeyframe(0, 1), createKeyframe(1500, 1.05)],
@@ -657,8 +467,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     },
   },
   '3D Unfold': {
-    icon: BookKey,
-    iconColor: '#f59e0b', // Amber
     initialTransforms: { transformOriginY: 0, opacityEnabled: true },
     animationData: {
       rotateX: [createKeyframe(0, -90), createKeyframe(1200, 0)],
@@ -668,8 +476,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1200, isLooping: false, easing: 'easeOutExpo' },
   },
   'Material Pop': {
-    icon: MousePointerClick,
-    iconColor: '#818cf8', // Indigo
     initialTransforms: { dropShadowEnabled: true },
     animationData: {
       scaleX: [createKeyframe(0, 1), createKeyframe(150, 1.05), createKeyframe(1000, 1)],
@@ -681,8 +487,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeOutCubic' },
   },
   'Neon Flash': {
-    icon: Zap,
-    iconColor: '#ec4899', // Pink
     initialTransforms: { dropShadowEnabled: true, brightnessEnabled: true, opacityEnabled: true },
     animationData: {
       opacity: [createKeyframe(0, 1), createKeyframe(50, 0.8), createKeyframe(100, 1)],
@@ -697,8 +501,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 800, isLooping: true, easing: 'linear' },
   },
   'Drift Away': {
-    icon: Wind,
-    iconColor: '#67e8f9', // Cyan
     initialTransforms: { opacityEnabled: true, blurEnabled: true },
     animationData: {
       translateX: [createKeyframe(0, 0), createKeyframe(1500, 100)],
@@ -709,8 +511,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1500, isLooping: false, easing: 'easeInQuint' },
   },
   Shutter: {
-    icon: Camera,
-    iconColor: '#a8a29e', // Stone
     initialTransforms: { transformOriginX: 0, opacityEnabled: true },
     animationData: {
       rotateY: [createKeyframe(0, 0), createKeyframe(500, 90)],
@@ -720,8 +520,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeInOutExpo' },
   },
   Orbit: {
-    icon: CircleDashed,
-    iconColor: '#fb923c', // Orange
     animationData: {
       translateX: [
         createKeyframe(0, 200),
@@ -743,8 +541,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
   },
   // --- Classic Transform Presets ---
   Shake: {
-    icon: Vibrate,
-    iconColor: '#fbbf24', // Amber
     animationData: {
       translateX: [
         createKeyframe(0, 0, 'easeOutQuad'),
@@ -766,8 +562,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 800, isLooping: true, easing: 'easeInOut' },
   },
   Wobble: {
-    icon: Waves,
-    iconColor: '#7dd3fc', // Sky
     animationData: {
       translateX: [
         createKeyframe(0, 0),
@@ -789,15 +583,11 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: true, easing: 'easeInOut' },
   },
   Swing: {
-    icon: Undo2,
-    iconColor: '#fdba74', // Orange
     initialTransforms: { transformOriginY: 0 },
     animationData: { rotateZ: [createKeyframe(0, 0), createKeyframe(400, 15)] },
     timelineState: { duration: 800, isLooping: true, direction: 'alternate', easing: 'easeInOut' },
   },
   Jello: {
-    icon: Squircle,
-    iconColor: '#c084fc', // Purple
     animationData: {
       skewX: [
         createKeyframe(0, 0),
@@ -821,8 +611,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: true, easing: 'easeInOut' },
   },
   RubberBand: {
-    icon: GitCommitHorizontal,
-    iconColor: '#f87171', // Red
     animationData: {
       scaleX: [
         createKeyframe(0, 1),
@@ -842,8 +630,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeInOut' },
   },
   HeadShake: {
-    icon: Annoyed,
-    iconColor: '#fb923c', // Orange
     animationData: {
       translateX: [
         createKeyframe(0, 0),
@@ -863,8 +649,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: true, easing: 'easeInOut' },
   },
   Jiggle: {
-    icon: Rabbit,
-    iconColor: '#fca5a5', // Red
     animationData: {
       rotateZ: [
         createKeyframe(0, 0),
@@ -884,8 +668,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 500, isLooping: true, easing: 'easeInOut' },
   },
   Boing: {
-    icon: ToyBrick,
-    iconColor: '#10b981', // Emerald
     initialTransforms: { dropShadowEnabled: true },
     animationData: {
       translateY: [
@@ -913,8 +695,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1200, isLooping: false, easing: 'easeOutBounce' },
   },
   Carousel: {
-    icon: GalleryHorizontal,
-    iconColor: '#06b6d4', // Cyan
     animationData: {
       rotateY: [createKeyframe(0, 0, 'linear'), createKeyframe(4000, 360, 'linear')],
       translateZ: [
@@ -935,8 +715,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 4000, isLooping: true, easing: 'easeInOutSine' },
   },
   'Fall Away': {
-    icon: ArrowDownRight,
-    iconColor: '#78716c', // Stone
     initialTransforms: { opacityEnabled: true, blurEnabled: true },
     animationData: {
       translateY: [createKeyframe(0, 0), createKeyframe(1000, 200)],
@@ -949,8 +727,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
   },
   // --- NEW DYNAMIC & EFFECTS PRESETS ---
   Stomp: {
-    icon: ArrowDownToLine,
-    iconColor: '#ef4444', // Red
     initialTransforms: { translateY: -400, opacity: 0, opacityEnabled: true },
     animationData: {
       translateY: [createKeyframe(0, -400, 'easeInCubic'), createKeyframe(500, 0, 'easeOutBounce')],
@@ -961,8 +737,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeInOut' },
   },
   Glitch: {
-    icon: Zap,
-    iconColor: '#67e8f9', // Cyan
     initialTransforms: { opacityEnabled: true },
     animationData: {
       translateX: [
@@ -989,8 +763,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 800, isLooping: true, easing: 'linear' },
   },
   Float: {
-    icon: Feather,
-    iconColor: '#c084fc', // Purple
     animationData: {
       translateY: [createKeyframe(0, 0), createKeyframe(2000, -20)],
       rotateZ: [createKeyframe(0, 0), createKeyframe(2000, 2)],
@@ -1003,8 +775,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     },
   },
   Unfurl: {
-    icon: UnfoldVertical,
-    iconColor: '#f59e0b', // Amber
     initialTransforms: { transformOriginY: 0, scaleY: 0 },
     animationData: {
       scaleY: [createKeyframe(0, 0), createKeyframe(1000, 1)],
@@ -1013,8 +783,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeOutExpo' },
   },
   'Vortex In': {
-    icon: LogIn,
-    iconColor: '#34d399', // Emerald
     initialTransforms: { scaleX: 3, scaleY: 3, rotateZ: 270, opacity: 0, opacityEnabled: true },
     animationData: {
       scaleX: [createKeyframe(0, 3), createKeyframe(1200, 1)],
@@ -1025,8 +793,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1200, isLooping: false, easing: 'easeOutCubic' },
   },
   'Scan Reveal': {
-    icon: ScanLine,
-    iconColor: '#22d3ee', // Cyan
     initialTransforms: { brightness: 0, opacity: 0, brightnessEnabled: true, opacityEnabled: true },
     animationData: {
       brightness: [createKeyframe(0, 0), createKeyframe(500, 300), createKeyframe(1000, 100)],
@@ -1035,8 +801,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeOutCubic' },
   },
   Flicker: {
-    icon: Lightbulb,
-    iconColor: '#facc15', // Yellow
     initialTransforms: { opacityEnabled: true },
     animationData: {
       opacity: [
@@ -1052,8 +816,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 700, isLooping: true, easing: 'linear' },
   },
   Pendulum: {
-    icon: Clock,
-    iconColor: '#a8a29e', // Stone
     initialTransforms: { transformOriginY: 0 },
     animationData: {
       rotateZ: [createKeyframe(0, -20), createKeyframe(1000, 20)],
@@ -1066,8 +828,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     },
   },
   'Jigsaw Snap': {
-    icon: Puzzle,
-    iconColor: '#818cf8', // Indigo
     initialTransforms: {
       translateX: -200,
       translateY: -200,
@@ -1084,8 +844,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeOutBack' },
   },
   'Pixelate In': {
-    icon: ToyBrick,
-    iconColor: '#f472b6', // Pink
     initialTransforms: {
       blur: 20,
       scaleX: 0.8,
@@ -1103,8 +861,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeOutQuint' },
   },
   'Paper Fold': {
-    icon: FileText,
-    iconColor: '#fbbf24', // Amber
     initialTransforms: { transformOriginX: 0, scaleX: 0 },
     animationData: {
       scaleX: [createKeyframe(0, 0), createKeyframe(1000, 1)],
@@ -1114,8 +870,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
   },
   // --- NEW ENTRANCE & EXIT PRESETS ---
   'Fade In Up': {
-    icon: ArrowUpFromLine,
-    iconColor: '#34d399', // Emerald
     initialTransforms: { opacity: 0, translateY: 50, opacityEnabled: true },
     animationData: {
       opacity: [createKeyframe(0, 0), createKeyframe(800, 1)],
@@ -1124,8 +878,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 800, isLooping: false, easing: 'easeOutCubic' },
   },
   'Slide In Left': {
-    icon: ArrowLeftFromLine,
-    iconColor: '#22d3ee', // Cyan
     initialTransforms: { opacity: 0, translateX: -100, opacityEnabled: true },
     animationData: {
       opacity: [createKeyframe(0, 0), createKeyframe(800, 1)],
@@ -1134,8 +886,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 800, isLooping: false, easing: 'easeOutCubic' },
   },
   'Bounce In': {
-    icon: LogIn,
-    iconColor: '#f59e0b', // Amber
     initialTransforms: { opacity: 0, scaleX: 0.5, scaleY: 0.5, opacityEnabled: true },
     animationData: {
       opacity: [createKeyframe(0, 0), createKeyframe(200, 1)],
@@ -1145,8 +895,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeOutBounce' },
   },
   'Shrink Out': {
-    icon: LogOut,
-    iconColor: '#ef4444', // Red
     initialTransforms: { opacityEnabled: true },
     animationData: {
       opacity: [createKeyframe(0, 1), createKeyframe(800, 0)],
@@ -1156,8 +904,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 800, isLooping: false, easing: 'easeInCubic' },
   },
   Hinge: {
-    icon: DoorOpen,
-    iconColor: '#a8a29e', // Stone
     initialTransforms: { transformOriginX: 0, transformOriginY: 0, opacityEnabled: true },
     animationData: {
       rotateZ: [
@@ -1175,8 +921,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
 
   // --- NEW 3D & PERSPECTIVE PRESETS ---
   Tumble: {
-    icon: Box,
-    iconColor: '#818cf8', // Indigo
     animationData: {
       rotateX: [createKeyframe(0, 0), createKeyframe(1500, 360)],
       rotateY: [createKeyframe(0, 0), createKeyframe(1500, -360)],
@@ -1186,8 +930,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1500, isLooping: true, easing: 'linear' },
   },
   'Swoop In': {
-    icon: Rocket,
-    iconColor: '#f472b6', // Pink
     initialTransforms: { opacity: 0, rotateX: 90, translateY: -200, opacityEnabled: true },
     animationData: {
       opacity: [createKeyframe(0, 0), createKeyframe(500, 1)],
@@ -1197,8 +939,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeOutExpo' },
   },
   'Conveyor Belt': {
-    icon: FastForward,
-    iconColor: '#a8a29e', // Stone
     initialTransforms: { perspective: 800, rotateY: 20 },
     animationData: {
       translateX: [createKeyframe(0, -300, 'linear'), createKeyframe(3000, 300, 'linear')],
@@ -1209,8 +949,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
 
   // --- NEW EFFECT & FUN PRESETS ---
   Liquify: {
-    icon: Droplets,
-    iconColor: '#67e8f9', // Cyan
     animationData: {
       skewX: [
         createKeyframe(0, 0),
@@ -1235,8 +973,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     },
   },
   'Focus Blur': {
-    icon: Focus,
-    iconColor: '#fbbf24', // Amber
     initialTransforms: { blurEnabled: true },
     animationData: {
       scaleX: [createKeyframe(0, 1.1), createKeyframe(1000, 1)],
@@ -1246,8 +982,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1000, isLooping: false, easing: 'easeOutCubic' },
   },
   Spotlight: {
-    icon: SunDim,
-    iconColor: '#facc15', // Yellow
     initialTransforms: { brightnessEnabled: true },
     animationData: {
       brightness: [createKeyframe(0, 50), createKeyframe(1000, 150)],
@@ -1260,8 +994,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     },
   },
   Unroll: {
-    icon: ScrollText,
-    iconColor: '#78716c', // Stone
     initialTransforms: { transformOriginY: 0, scaleY: 0, opacityEnabled: true },
     animationData: {
       scaleY: [createKeyframe(0, 0), createKeyframe(1200, 1)],
@@ -1270,8 +1002,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 1200, isLooping: false, easing: 'easeOutElastic' },
   },
   'Rock On': {
-    icon: HandMetal,
-    iconColor: '#ec4899', // Pink
     animationData: {
       rotateZ: [
         createKeyframe(0, 0),
@@ -1285,8 +1015,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 500, isLooping: true, easing: 'easeInOut' },
   },
   Explode: {
-    icon: Bomb,
-    iconColor: '#f87171', // Red
     initialTransforms: { opacityEnabled: true, blurEnabled: true },
     animationData: {
       scaleX: [createKeyframe(0, 1), createKeyframe(500, 2)],
@@ -1297,8 +1025,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 500, isLooping: false, easing: 'easeInCubic' },
   },
   Squeeze: {
-    icon: UnfoldHorizontal,
-    iconColor: '#a78bfa', // Violet
     animationData: {
       scaleX: [createKeyframe(0, 1), createKeyframe(200, 1.2), createKeyframe(500, 1)],
       scaleY: [createKeyframe(0, 1), createKeyframe(200, 0.8), createKeyframe(500, 1)],
@@ -1313,8 +1039,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
 
   // --- Additional Presets ---
   'Swoosh In': {
-    icon: FastForward,
-    iconColor: '#34d399', // Emerald
     initialTransforms: { translateX: -200, skewX: 15, opacity: 0, opacityEnabled: true },
     animationData: {
       translateX: [createKeyframe(0, -200), createKeyframe(800, 0)],
@@ -1324,8 +1048,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 800, isLooping: false, easing: 'easeOutQuint' },
   },
   Illuminate: {
-    icon: SunDim,
-    iconColor: '#facc15', // Yellow
     initialTransforms: { brightnessEnabled: true, dropShadowEnabled: true },
     animationData: {
       brightness: [createKeyframe(0, 100), createKeyframe(1000, 175), createKeyframe(2000, 100)],
@@ -1345,8 +1067,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     },
   },
   Jitter: {
-    icon: Vibrate,
-    iconColor: '#fb923c', // Orange
     animationData: {
       translateX: [
         createKeyframe(0, 0),
@@ -1370,8 +1090,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 150, isLooping: true, easing: 'linear' },
   },
   'Pop Out': {
-    icon: BoxSelect,
-    iconColor: '#c084fc', // Purple
     initialTransforms: { opacity: 0, scaleX: 0.5, scaleY: 0.5, opacityEnabled: true },
     animationData: {
       scaleX: [createKeyframe(0, 0.5), createKeyframe(800, 1)],
@@ -1382,8 +1100,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 800, isLooping: false, easing: 'easeOutBack' },
   },
   'Slide Out Right': {
-    icon: LogOut,
-    iconColor: '#f87171', // Red
     initialTransforms: { opacityEnabled: true },
     animationData: {
       translateX: [createKeyframe(0, 0), createKeyframe(800, 200)],
@@ -1393,8 +1109,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     timelineState: { duration: 800, isLooping: false, easing: 'easeInCubic' },
   },
   'Perspective Shift': {
-    icon: ScanEye,
-    iconColor: '#67e8f9', // Cyan
     animationData: {
       perspectiveOriginX: [createKeyframe(0, 0), createKeyframe(2000, 100)],
       perspectiveOriginY: [createKeyframe(0, 50), createKeyframe(1000, 100), createKeyframe(2000, 0)],
@@ -1407,8 +1121,6 @@ export const ANIMATION_PRESETS: Record<PresetAnimationName, AnimationPreset> = {
     },
   },
   'Iris In': {
-    icon: Camera,
-    iconColor: '#a8a29e', // Stone
     initialTransforms: {
       opacity: 0,
       scaleX: 0,
@@ -1596,10 +1308,3 @@ export interface HistoryState {
   engineConfig: EngineConfig;
   timelinePlayOnClick: boolean;
 }
-
-export const ENGINE_COLORS: Record<AnimationEngine, { bg: string; text: string; border: string }> = {
-  css: { bg: 'bg-sky-500/20', text: 'text-sky-400', border: 'border-sky-500' },
-  gsap: { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500' },
-  animejs: { bg: 'bg-purple-500/20', text: 'text-purple-400', border: 'border-purple-500' },
-  threejs: { bg: 'bg-zinc-500/20', text: 'text-zinc-400', border: 'border-zinc-500' },
-};

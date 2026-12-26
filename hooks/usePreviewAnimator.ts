@@ -33,7 +33,7 @@ export function usePreviewAnimator(presetName: PresetAnimationName | null, baseT
       const nextTransforms = {
         ...baseTransforms,
         ...preset.initialTransforms,
-        ...sampleAnimation(effectiveTime),
+        ...sampleAnimation(effectiveTime, preset.timelineState.easing),
       };
 
       if (lastCommit < 0 || timestamp - lastCommit > 66 || shouldStop) {

@@ -72,7 +72,7 @@ describe('useStageElementManager', () => {
       result.current.handleFileChange(file);
     });
 
-    expect(result.current.mediaError).toMatch(/image/i);
+    expect(result.current.mediaError).toBe('Use a picture, a WebM video, or a GLTF or GLB model');
     expect(result.current.imageDataUrl).toBeNull();
     expect(result.current.stageElement).toBe('card');
   });

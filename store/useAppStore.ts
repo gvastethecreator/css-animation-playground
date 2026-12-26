@@ -12,7 +12,19 @@ interface UIState {
   showHelp: boolean;
 }
 
+type Mode = 'easy' | 'full';
+const modeKey = 'css3d-playground-mode';
+function readMode(): Mode {
+  try {
+    return localStorage.getItem(modeKey) === 'full' ? 'full' : 'easy';
+  } catch {
+    return 'easy';
+  }
+}
 interface AppStore {
+  mode: Mode;
+  setMode: (mode: Mode) => void;
+
   uiState: UIState;
   setUiState: (updates: Partial<UIState> | ((prev: UIState) => Partial<UIState>)) => void;
 
@@ -37,6 +49,15 @@ interface AppStore {
 }
 
 export const useAppStore = create<AppStore>((set) => ({
+  mode: readMode(),
+  setMode: (mode) => {
+    set({ mode });
+    try {
+      localStorage.setItem(modeKey, mode);
+    } catch {
+      /* Session only. */
+    }
+  },
   uiState: {
     sidebarWidth: 320,
     timelineHeight: 280,

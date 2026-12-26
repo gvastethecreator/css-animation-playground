@@ -1,420 +1,288 @@
-import React, { useRef, useState, useEffect, lazy, Suspense } from 'react';
-import {
-  TransformState,
-  StageElement,
-  StageStyle,
-  AnimationData,
-  TrackControlState,
-  AnimationEngine,
-  EasingValue,
-  GizmoMode,
-  StageViewportState,
-  StageMediaType,
-} from '../types';
-import CameraInfo from './CameraInfo';
-import CameraControls from './CameraControls';
-import FrameCounter from './FrameCounter';
-import StageElementSelector from './StageElementSelector';
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { STAGE_STYLES } from '../types';
+import { KIND, ac, axisOf, fmt, vars, type Property } from '../utils/tones';
+import { clamp } from '../utils/poseClipboard';
+import { Chrono, quad, poly, bounds, project } from './Chrono';
+import { StageStrip } from './full/StageStrip';
+import { AxisHandles } from './full/AxisHandles';
+import { Tools } from './ModeSwitch';
+import { RecordHud, type TransportProps } from './RecordHud';
+import { KindIcon } from './KindIcon';
+import { zoomAt } from '../hooks/useStageViewport';
+import { pair } from '../hooks/useRecorder';
+import { useStageDragHandlers } from '../hooks/useStageDragHandlers';
+import { drag } from '../hooks/useScrub';
 import StageCard from './StageCard';
-import StageCube from './StageCube';
 import StageText from './StageText';
+import StageCube from './StageCube';
 import StageImage from './StageImage';
 import StageModel from './StageModel';
-import OriginInfo from './OriginInfo';
-import { Layers, Move3d, Eye, EyeOff, Expand, Minimize } from 'lucide-react';
-import LiveAnimationInfo from './LiveAnimationInfo';
-import FloatingPanel from './FloatingPanel';
-import ElementControls from './ElementControls';
 const ThreeCanvas = lazy(() => import('./ThreeCanvas'));
-import Tooltip from './Tooltip';
-import TransformGizmoToolbar from './TransformGizmoToolbar';
-import CSSGizmo from './CSSGizmo';
-
-interface StageProps {
-  transforms: TransformState;
-  showGrid: boolean;
-  showStageUI: boolean;
-  alignGridToView: boolean;
-  isExploded: boolean;
-  scene: StageViewportState;
-  isDragging: boolean;
-  isAdjusting: boolean;
-  onMouseDown: (e: React.MouseEvent) => void;
-  onMouseMove: (e: React.MouseEvent) => void;
-  onMouseUp: (e: React.MouseEvent) => void;
-  onWheel: (e: React.WheelEvent) => void;
-  onResetView: () => void;
-  onFocusTO: () => void;
-  onFocusPO: () => void;
-  onResetZoom: () => void;
-  currentTime: number;
-  duration: number;
-  fps: number;
-  stageElement: StageElement;
-  onStageElementChange: (element: StageElement) => void;
-  onShowGridChange: (show: boolean) => void;
-  onShowStageUIChange: (show: boolean) => void;
-  onAlignGridToViewChange: (align: boolean) => void;
-  stageElementRef: React.RefObject<HTMLDivElement | null>;
-  imageDataUrl: string | null;
-  modelDataUrl: string | null;
-  mediaType: StageMediaType | null;
-  onFileChange: (file: File) => void;
-  stageStyle: StageStyle;
-  animationData: AnimationData;
-  trackControls: Partial<Record<keyof TransformState, TrackControlState>>;
-  isPlaying: boolean;
-  onChange: (updates: Partial<TransformState>) => void;
-  onAdjustStart: () => void;
-  onAdjustEnd: () => void;
-  onKeyframeToggle: (property: keyof TransformState) => void;
-  onExplodeToggle: () => void;
-  animationEngine: AnimationEngine;
-  willChangeString: string;
-  globalEasing: EasingValue;
-  gizmoMode: GizmoMode;
-  onGizmoModeChange: (mode: GizmoMode) => void;
-  onElementClick: () => void;
-  onAnimationEngineChange: (engine: AnimationEngine) => void;
-}
-
-function Stage({
-  transforms,
-  showGrid,
-  showStageUI,
-  alignGridToView,
-  isExploded,
-  scene,
-  isDragging,
-  isAdjusting,
-  onMouseDown,
-  onMouseMove,
-  onMouseUp,
-  onWheel,
-  onResetView,
-  onFocusTO,
-  onFocusPO,
-  onResetZoom,
-  currentTime,
-  duration,
-  fps,
-  stageElement,
-  onStageElementChange,
-  onShowGridChange,
-  onShowStageUIChange,
-  onAlignGridToViewChange,
-  stageElementRef,
-  imageDataUrl,
-  modelDataUrl,
-  mediaType,
-  onFileChange,
-  stageStyle,
-  animationData,
-  trackControls,
-  isPlaying,
-  onChange,
-  onAdjustStart,
-  onAdjustEnd,
-  onKeyframeToggle,
-  onExplodeToggle,
-  animationEngine,
-  willChangeString,
-  globalEasing,
-  gizmoMode,
-  onGizmoModeChange,
-  onElementClick,
-  onAnimationEngineChange,
-}: StageProps) {
-  const { perspective, perspectiveOriginX, perspectiveOriginY } = transforms;
-
-  const stageContainerRef = useRef<HTMLDivElement>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
-  }, []);
-
-  const handleToggleFullscreen = () => {
-    if (!stageContainerRef.current) return;
-    if (isFullscreen) {
-      void document.exitFullscreen();
-    } else {
-      void stageContainerRef.current.requestFullscreen();
-    }
+export function Stage({ ed, rec }: TransportProps) {
+  const { app, media, full, size, sample, tl, tool } = ed;
+  const object = media.stageElement,
+    style = STAGE_STYLES[app.stageStyle];
+  const files = useStageDragHandlers(media.handleFileChange);
+  const [box, resize] = useState([970, 540]),
+    [w, h] = box,
+    [W, H] = size;
+  const stage = useRef<HTMLElement>(null),
+    element = useRef<HTMLDivElement>(null);
+  const [live, hud] = useState<{ x: number; y: number; keys: Property[] }>();
+  const [locked, lock] = useState<typeof ed.camera>();
+  const frames = useMemo(
+    () => Array.from({ length: 27 }, (_, i) => quad(sample((tl.duration * i) / 26), size)),
+    [sample, tl, size],
+  );
+  const poses = useMemo(() => ed.times.map((t) => quad(sample(t), size)), [sample, ed.data, size]);
+  const [l, u, r, b] = bounds(frames.flat()),
+    small = w < 700;
+  const fit = clamp(
+    Math.min((w - (small ? 44 : 260)) / Math.max(W, r - l), (h - (small ? 96 : 92)) / Math.max(H * 0.7, b - u)),
+    0.05,
+    1.3,
+  );
+  const auto = {
+    s: fit,
+    x: (-(l + r) / 2) * fit + (small || full ? 0 : 34),
+    y: (-(u + b) / 2) * fit + (small ? -12 : 0),
   };
-
-  const perspectiveStyle: React.CSSProperties = {
-    perspective: `${perspective}px`,
-    perspectiveOrigin: `${perspectiveOriginX}% ${perspectiveOriginY}%`,
-  };
-
-  const sceneStyle: React.CSSProperties = {
-    transform: `translate3d(${scene.translateX}px, ${scene.translateY}px, ${scene.translateZ}px)`,
-  };
-
-  const gridContainerStyle: React.CSSProperties = alignGridToView
+  const first = sample(0),
+    recordScale = Math.min(fit, (w * 0.34) / W, (h * 0.5) / H);
+  const { x, y, s } = rec.frame
     ? {
-        transform: `rotateX(${transforms.rotateX}deg) rotateY(${transforms.rotateY}deg) rotateZ(${transforms.rotateZ}deg)`,
-        transformOrigin: `${transforms.transformOriginX}% ${transforms.transformOriginY}% ${transforms.transformOriginZ}px`,
+        s: recordScale,
+        x: -first.translateX * 0.6 * recordScale,
+        y: (small ? 26 : 0) - first.translateY * 0.6 * recordScale,
       }
-    : {};
-
-  const gridAndGuidelinesClass = isAdjusting ? 'opacity-50 blur-[1px]' : 'opacity-100 blur-none';
-
-  const renderDOMStageElement = () => {
-    const cssElementProps = {
-      ref: stageElementRef,
-      transforms,
-      isExploded,
-      isAdjusting,
-      isPlaying,
-      showStageUI,
-      willChangeString,
-      onClick: onElementClick,
-    };
-
-    switch (stageElement) {
-      case 'card':
-        return <StageCard {...cssElementProps} style={stageStyle.card} imageDataUrl={imageDataUrl} />;
-      case 'cube':
-        return <StageCube {...cssElementProps} style={stageStyle.cube} />;
-      case 'text':
-        return <StageText {...cssElementProps} style={stageStyle.text} />;
-      case 'image':
-        return (
-          <StageImage
-            {...cssElementProps}
-            imageDataUrl={imageDataUrl}
-            mediaType={mediaType}
-            onFileChange={onFileChange}
-          />
-        );
-      case 'model':
-        return (
-          <StageModel
-            {...cssElementProps}
-            modelDataUrl={modelDataUrl}
-            onFileChange={onFileChange}
-            onSwitchToThreeJs={() => onAnimationEngineChange('threejs')}
-          />
-        );
-      default:
-        return <StageCard {...cssElementProps} style={stageStyle.card} imageDataUrl={imageDataUrl} />;
+    : (locked ?? ((full && ed.camera) || auto));
+  const v = rec.frame?.pose ?? ed.v;
+  const color = KIND[tool][1];
+  const [a, d, kx, ky] = pair[tool];
+  const q = quad(v, size).map((p) => p.map((z) => z * s));
+  const model = object === 'model' && !!media.modelDataUrl && ed.three;
+  function zoom(factor: number, px = 0, py = 0) {
+    ed.view(zoomAt({ x, y, s }, factor, px, py));
+  }
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(([e]) => resize([e.contentRect.width, e.contentRect.height]));
+    observer.observe(stage.current!);
+    return () => observer.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    if (model) {
+      ed.setSize([200, 200]);
+      return;
     }
+    const node = element.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      if (width && height) ed.setSize((prev) => (prev[0] === width && prev[1] === height ? prev : [width, height]));
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [object, model, ed.setSize]);
+  useLayoutEffect(() => {
+    const node = stage.current!;
+    function wheel(e: WheelEvent) {
+      if (!full || rec.frame) return;
+      e.preventDefault();
+      const box = node.getBoundingClientRect();
+      zoom(s * Math.exp(-e.deltaY * 0.0015), e.clientX - box.left - w / 2, e.clientY - box.top - h / 2);
+    }
+    node.addEventListener('wheel', wheel, { passive: false });
+    return () => node.removeEventListener('wheel', wheel);
+  });
+  useLayoutEffect(() => {
+    if (!ed.center) return;
+    const eye = ed.center === 'eye';
+    const px = ((eye ? v.perspectiveOriginX : v.transformOriginX) / 100 - 0.5) * W,
+      py = ((eye ? v.perspectiveOriginY : v.transformOriginY) / 100 - 0.5) * H;
+    const pt = eye ? [px, py] : project(v, size)(px, py, v.transformOriginZ);
+    ed.view({ x: -pt[0] * s, y: -pt[1] * s, s });
+    ed.focus(undefined);
+  });
+  function start(e: PointerEvent, k?: Property, delta?: (x: number, y: number) => number) {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    if (rec.frame) {
+      const update = rec.pointer();
+      drag(
+        e,
+        (dx, dy) => update(dx / s, dy / s),
+        (_, p) => rec.stop(p.type === 'pointercancel'),
+      );
+      return;
+    }
+    ed.seek(ed.t);
+    ed.begin();
+    lock({ x, y, s });
+    const rect = stage.current!.getBoundingClientRect();
+    drag(
+      e,
+      (dx, dy, p) => {
+        if (k && delta) ed.edit({ [k]: Number(v[k]) + delta(dx, dy) });
+        else if (tool === 'scale' && ed.linked) ed.number('scaleX', v.scaleX + dx * kx);
+        else
+          ed.edit({
+            [a]: v[a] + (dx * kx) / (tool === 'move' ? s : 1),
+            [d]: v[d] + (dy * ky) / (tool === 'move' ? s : 1),
+          });
+        hud({
+          x: clamp(p.clientX - rect.left, 84, w - 84),
+          y: Math.max(4, p.clientY - rect.top - 48),
+          keys: k ? [k] : [a, d],
+        });
+      },
+      (moved) => {
+        ed.end();
+        hud(undefined);
+        lock(undefined);
+        if (!moved && ed.doc.timelinePlayOnClick) ed.play();
+      },
+    );
+  }
+  const shared = {
+    ref: element,
+    transforms: v,
+    isExploded: object === 'card' && app.uiState.isExploded,
+    isAdjusting: true,
+    isPlaying: ed.playing,
+    showStageUI: false,
+    willChangeString: 'transform,opacity,filter',
   };
-
-  const panelTitle = `${stageElement.charAt(0).toUpperCase() + stageElement.slice(1)} Controls`;
-
+  const loading = <p className="model-status">Loading the model</p>;
   return (
-    <div
-      id="stage-root" // ID used to identify clicks on the stage background
-      ref={stageContainerRef}
-      className={`relative flex-1 bg-zinc-900 overflow-hidden flex items-center justify-center select-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-      onMouseDown={onMouseDown}
-      onMouseMove={onMouseMove}
-      onMouseUp={onMouseUp}
-      onMouseLeave={onMouseUp} // Stop dragging if mouse leaves the area
-      onWheel={onWheel}
-    >
-      <div className="absolute top-4 left-4 z-20 flex items-start gap-2">
-        <div className="flex items-center gap-2 p-1 bg-zinc-900/80 backdrop-blur-sm rounded-lg shadow-lg">
-          <Tooltip content={showStageUI ? 'Hide UI' : 'Show UI'}>
-            <button
-              onClick={() => onShowStageUIChange(!showStageUI)}
-              className={`w-7 h-7 flex items-center justify-center rounded-md transition-all ${!showStageUI ? 'bg-indigo-500/20 text-indigo-300' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'}`}
-            >
-              {showStageUI ? <EyeOff size={18} strokeWidth={2} /> : <Eye size={18} strokeWidth={2} />}
-            </button>
-          </Tooltip>
-          <Tooltip content={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}>
-            <button
-              onClick={handleToggleFullscreen}
-              className="w-7 h-7 flex items-center justify-center rounded-md transition-all text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
-            >
-              {isFullscreen ? <Minimize size={18} strokeWidth={2} /> : <Expand size={18} strokeWidth={2} />}
-            </button>
-          </Tooltip>
-          {showStageUI && (
-            <>
-              <div className="w-px h-5 bg-zinc-800" />
-              <StageElementSelector
-                selectedElement={stageElement}
-                onElementChange={onStageElementChange}
-                hasMedia={!!imageDataUrl || !!modelDataUrl}
-              />
-              <div className="w-px h-5 bg-zinc-800" />
-              <TransformGizmoToolbar gizmoMode={gizmoMode} onGizmoModeChange={onGizmoModeChange} />
-              <div className="w-px h-5 bg-zinc-800" />
-              <Tooltip content="Toggle Grid">
-                <button
-                  onClick={() => onShowGridChange(!showGrid)}
-                  className={`w-7 h-7 flex items-center justify-center rounded-md transition-all ${showGrid ? 'bg-indigo-500/30 text-indigo-300' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'}`}
-                >
-                  <Layers size={18} strokeWidth={2} />
-                </button>
-              </Tooltip>
-              <Tooltip content="Align Grid to View">
-                <button
-                  onClick={() => onAlignGridToViewChange(!alignGridToView)}
-                  disabled={!showGrid}
-                  className={`w-7 h-7 flex items-center justify-center rounded-md transition-all disabled:opacity-50 disabled:cursor-not-allowed ${alignGridToView ? 'bg-indigo-500/30 text-indigo-300' : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'}`}
-                >
-                  <Move3d size={18} strokeWidth={2} />
-                </button>
-              </Tooltip>
-            </>
-          )}
-        </div>
-      </div>
-
-      {showStageUI && (
-        <FloatingPanel title={panelTitle}>
-          <ElementControls
-            stageElement={stageElement}
-            transforms={transforms}
-            onChange={onChange}
-            onAdjustStart={onAdjustStart}
-            onAdjustEnd={onAdjustEnd}
-            animationData={animationData}
-            currentTime={currentTime}
-            onKeyframeToggle={onKeyframeToggle}
-            isExploded={isExploded}
-            onExplodeToggle={onExplodeToggle}
-          />
-        </FloatingPanel>
-      )}
-
-      {showStageUI && (
-        <>
-          <FrameCounter currentTime={currentTime} fps={fps} />
-          <CameraInfo translateX={scene.translateX} translateY={scene.translateY} translateZ={scene.translateZ} />
-          <LiveAnimationInfo
-            isPlaying={isPlaying}
-            transforms={transforms}
-            animationData={animationData}
-            currentTime={currentTime}
-            duration={duration}
-            trackControls={trackControls}
-            globalEasing={globalEasing}
-          />
-          <CameraControls
-            onResetView={onResetView}
-            onFocusTO={onFocusTO}
-            onFocusPO={onFocusPO}
-            onResetZoom={onResetZoom}
-          />
-          <OriginInfo
-            transformOriginX={transforms.transformOriginX}
-            transformOriginY={transforms.transformOriginY}
-            transformOriginZ={transforms.transformOriginZ}
-            perspectiveOriginX={transforms.perspectiveOriginX}
-            perspectiveOriginY={transforms.perspectiveOriginY}
-          />
-        </>
-      )}
-
-      {animationEngine === 'threejs' ? (
-        <Suspense
-          fallback={
-            <div className="absolute inset-0 flex items-center justify-center text-zinc-500 text-sm">
-              Loading 3D engine…
-            </div>
+    <>
+      {full && <StageStrip ed={ed} scale={s} zoom={zoom} />}
+      <main
+        ref={stage}
+        className="stage"
+        aria-label="Stage"
+        style={vars({ '--stage-bg': app.stageStyle === 'Default' ? '#0c0c0c' : style.stage.background, '--c': color })}
+        onDragEnter={files.handleDragEnter}
+        onDragLeave={files.handleDragLeave}
+        onDragOver={files.handleDragOver}
+        onDrop={files.handleDrop}
+        data-drop={files.isDraggingOver || undefined}
+        onPointerDownCapture={(e) => {
+          if (full && e.altKey && !rec.frame) {
+            e.stopPropagation();
+            drag(e, (dx, dy) => ed.view({ x: x + dx, y: y + dy, s }));
           }
-        >
-          <ThreeCanvas
-            transforms={transforms}
-            scene={scene}
-            stageElement={stageElement}
-            modelDataUrl={modelDataUrl}
-            imageDataUrl={imageDataUrl}
-            stageStyle={stageStyle}
-            showGrid={showGrid}
-            alignGridToView={alignGridToView}
-            isExploded={isExploded}
-            onFileChange={onFileChange}
-            gizmoMode={gizmoMode}
-            onChange={onChange}
-            onAdjustStart={onAdjustStart}
-            onAdjustEnd={onAdjustEnd}
-            onElementClick={onElementClick}
-          />
-        </Suspense>
-      ) : (
-        <>
-          <div className="absolute inset-0 pointer-events-none" style={{ background: stageStyle.stage.background }} />
+        }}
+        onPointerDown={(e) => {
+          if ((e.target as HTMLElement).closest('button,label,input')) return;
+          if (full && !rec.frame) drag(e, (dx, dy) => ed.view({ x: x + dx, y: y + dy, s }));
+        }}
+      >
+        {full && app.uiState.showGrid && (
           <div
-            className="w-full h-full flex items-center justify-center preserve-3d pointer-events-none"
-            style={perspectiveStyle}
-          >
-            {/* Perspective Origin Marker */}
-            {showStageUI && (
-              <Tooltip
-                content={`Perspective Origin: ${perspectiveOriginX.toFixed(0)}%, ${perspectiveOriginY.toFixed(0)}%`}
-              >
-                <div
-                  className="absolute z-50 w-4 h-4 rounded-full bg-cyan-500/50 border-2 border-cyan-400 pointer-events-none"
-                  style={{
-                    left: `${perspectiveOriginX}%`,
-                    top: `${perspectiveOriginY}%`,
-                    transform: 'translate3d(-50%, -50%, 5000px)',
-                  }}
-                >
-                  <div className="absolute w-full h-0.5 bg-cyan-400 top-1/2 -translate-y-1/2" />
-                  <div className="absolute h-full w-0.5 bg-cyan-400 left-1/2 -translate-x-1/2" />
-                </div>
-              </Tooltip>
-            )}
+            className="floor"
+            style={{
+              transform: `translate(${x}px,${y}px) perspective(600px) rotateX(${app.uiState.alignGridToView ? 0 : 67}deg) scale(${s})`,
+            }}
+          />
+        )}
+        <svg className="chrono" aria-hidden viewBox={[-w / 2 - x, -h / 2 - y, w, h].join(' ')}>
+          {rec.frame ? (
+            <Chrono frames={rec.frame.trail.map((v) => quad(v, size))} poses={[]} scale={s} trail={color} />
+          ) : (
+            (!full || ed.moments) && poses.length > 0 && <Chrono frames={frames} poses={poses} scale={s} />
+          )}
+        </svg>
+        {model ? (
+          <Suspense fallback={loading}>
+            <ThreeCanvas onError={media.rejectMedia} url={media.modelDataUrl!} pose={v} w={w} h={h} x={x} y={y} s={s} />
+          </Suspense>
+        ) : (
+          <div className="cam" style={{ transform: `translate(${x}px,${y}px)` }}>
             <div
-              className={`relative preserve-3d pointer-events-auto w-0 h-0 ${!isDragging && !isAdjusting ? 'transition-transform duration-500 ease-in-out' : ''}`}
-              style={sceneStyle}
+              className="lens"
+              style={{
+                width: W,
+                height: H,
+                left: -W / 2,
+                top: -H / 2,
+                transform: `scale(${s})`,
+                perspective: v.perspective,
+                perspectiveOrigin: `${v.perspectiveOriginX}% ${v.perspectiveOriginY}%`,
+              }}
+              onPointerDown={(e) => {
+                if (!(e.target as Element).closest('label,input,button')) start(e);
+              }}
             >
-              {showGrid && (
-                <div className="absolute inset-0 pointer-events-none preserve-3d" style={gridContainerStyle}>
-                  <div
-                    className={`absolute transition-all duration-300 ${gridAndGuidelinesClass}`}
-                    style={{
-                      width: '4000px',
-                      height: '4000px',
-                      top: '50%',
-                      left: '50%',
-                      transform: 'translate(-50%, -50%) rotateX(90deg) translateZ(-200px)',
-                      backgroundImage: `
-                                    linear-gradient(${stageStyle.stage.gridColor} 2px, transparent 2px), 
-                                    linear-gradient(90deg, ${stageStyle.stage.gridColor} 2px, transparent 2px)
-                                `,
-                      backgroundSize: '50px 50px',
-                      maskImage: 'radial-gradient(circle at center, black 0%, transparent 55%)',
-                      WebkitMaskImage: 'radial-gradient(circle at center, black 0%, transparent 55%)',
-                    }}
-                  />
-                  <div
-                    className={`absolute left-1/2 top-1/2 h-0.5 w-500 -translate-x-1/2 -translate-y-1/2 bg-red-500/80 transition-all duration-300 ${gridAndGuidelinesClass}`}
-                  />
-                  <div
-                    className={`absolute left-1/2 top-1/2 h-500 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-green-500/80 transition-all duration-300 ${gridAndGuidelinesClass}`}
-                  />
-                </div>
-              )}
-              {renderDOMStageElement()}
-              {showStageUI && !isAdjusting && (
-                <CSSGizmo
-                  transforms={transforms}
-                  gizmoMode={gizmoMode}
-                  onChange={onChange}
-                  onAdjustStart={onAdjustStart}
-                  onAdjustEnd={onAdjustEnd}
+              {object === 'card' ? (
+                <StageCard {...shared} style={style.card} />
+              ) : object === 'text' ? (
+                <StageText {...shared} style={style.text} />
+              ) : object === 'cube' ? (
+                <StageCube {...shared} style={style.cube} />
+              ) : object === 'image' ? (
+                <StageImage
+                  {...shared}
+                  mediaType={media.mediaType}
+                  imageDataUrl={media.imageDataUrl}
+                  onFileChange={media.handleFileChange}
+                  onError={media.rejectMedia}
+                  reduced={ed.reduced}
+                />
+              ) : (
+                <StageModel
+                  {...shared}
+                  modelDataUrl={media.modelDataUrl}
+                  onFileChange={media.handleFileChange}
+                  onSwitchToThreeJs={() => app.setAnimationEngine('threejs')}
                 />
               )}
             </div>
           </div>
-        </>
-      )}
-    </div>
+        )}
+        {media.isLoadingModel && loading}
+        <svg className="front" aria-hidden viewBox={[-w / 2 - x, -h / 2 - y, w, h].join(' ')}>
+          <polygon
+            className="cur"
+            points={poly(q)}
+            stroke={color}
+            style={{ pointerEvents: model ? 'all' : 'none' }}
+            onPointerDown={(e) => start(e)}
+          />
+        </svg>
+        {full && !rec.frame ? (
+          <AxisHandles ed={ed} w={w} h={h} x={x} y={y} s={s} start={start} />
+        ) : (
+          !rec.frame &&
+          tool !== 'move' &&
+          q.map(([px, py], i) => (
+            <button
+              className="h"
+              key={i}
+              title={KIND[tool][0] + ' corner ' + (i + 1)}
+              style={{ left: w / 2 + x + px, top: h / 2 + y + py }}
+              onPointerDown={(e) => start(e)}
+            />
+          ))
+        )}
+        {!full && <Tools ed={ed} />}
+        {live && (
+          <div className="live" style={{ left: live.x, top: live.y }}>
+            <KindIcon kind={tool} />
+            {live.keys.map((k) => (
+              <b key={k} style={{ color: ac(k) }}>
+                {axisOf(k)} {fmt(Number(v[k]))}
+              </b>
+            ))}
+          </div>
+        )}
+        {full && (
+          <div className="info">
+            View {Math.round(x)}, {Math.round(y)} Pivot {fmt(v.transformOriginX)}%, {fmt(v.transformOriginY)}%,{' '}
+            {fmt(v.transformOriginZ)}px Eye {fmt(v.perspectiveOriginX)}%, {fmt(v.perspectiveOriginY)}%
+          </div>
+        )}
+        <RecordHud rec={rec} />
+      </main>
+    </>
   );
 }
-
-export default React.memo(Stage);

@@ -1,0 +1,5 @@
+url = "http://127.0.0.1:3000"
+health = "http://127.0.0.1:3000/"
+id = "css-animation-playground"
+icon = "icon.ico"
+start = ["pnpm", "run", "dev", "--strictPort"]

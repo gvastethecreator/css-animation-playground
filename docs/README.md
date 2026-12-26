@@ -1,6 +1,6 @@
 # Project documentation
 
-Product and contributor docs for CSS 3D Playground. English is the live language.
+Product and contributor docs for CSS Animation Playground. English is the live language.
 
 ## Index
 

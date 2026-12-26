@@ -10,10 +10,16 @@ export function useHotkeys(hotkeyMap: HotkeyMap) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
+      if (
+        target.tagName === 'SELECT' ||
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.isContentEditable
+      ) {
         return;
       }
 
+      if (event.key === ' ' && target.closest?.('button') && target.matches(':focus-visible')) return;
       const map = hotkeyMapRef.current;
       const keys = Object.keys(map);
 

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/header/document.svg?title=CSS+3D+Playground&subtitle=Design%2C+animate%2C+and+export+spatial+motion&logo=css3&theme=violet&align=center&mode=dark" />
-    <img alt="CSS 3D Playground — design, animate, and export spatial motion" src="https://shieldcn.dev/header/document.svg?title=CSS+3D+Playground&subtitle=Design%2C+animate%2C+and+export+spatial+motion&logo=css3&theme=violet&align=center&mode=light" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/header/document.svg?title=CSS+Animation+Playground&subtitle=Design%2C+animate%2C+and+export+spatial+motion&logo=css3&theme=violet&align=center&mode=dark" />
+    <img alt="CSS Animation Playground — design, animate, and export spatial motion" src="https://shieldcn.dev/header/document.svg?title=CSS+Animation+Playground&subtitle=Design%2C+animate%2C+and+export+spatial+motion&logo=css3&theme=violet&align=center&mode=light" />
   </picture>
 </p>
 
@@ -13,41 +13,30 @@
   <a href="LICENSE"><img alt="MIT license" src="https://shieldcn.dev/github/license/gvastethecreator/css-animation-playground.svg?variant=secondary&size=xs" /></a>
 </p>
 
-An interactive playground to design, preview, and export 3D animations from a
-visual editor with a live timeline, dual rendering engines (CSS and Three.js),
-and code export for popular animation libraries.
+Record a movement by dragging an object, then tune each key and curve in the same editor. Copy the result as CSS, GSAP, Anime.js or Three.js.
 
 [Open the live playground](https://gvastethecreator.github.io/css-animation-playground/) ·
 [Source and issues](https://github.com/gvastethecreator/css-animation-playground)
 
 The project uses **pnpm on Node.js** with **Vite+ on Vite 8**,
 **React 19 + TypeScript**, **Tailwind CSS 4**, **Vitest 5**, **OXC**
-(`oxlint` + `oxfmt`), and recommends **GSAP** as the primary export /
-animation target.
+(`oxlint` + `oxfmt`).
 
 ## Product tour
 
-| Card workbench                                                                                           | Image playground                                                                                                     |
-| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/assets/screenshots/card-workbench.webp" alt="CSS 3D card editor with stage controls" />   | <img src="docs/assets/screenshots/paper-media.webp" alt="Generated paper mechanism loaded into the image editor" />  |
-| **GSAP export**                                                                                          | **Responsive editor**                                                                                                |
-| <img src="docs/assets/screenshots/gsap-export.webp" alt="GSAP code export beside the live text stage" /> | <img src="docs/assets/screenshots/mobile-editor.webp" alt="Image playground controls on a narrow mobile viewport" /> |
+| Card workbench                                                                                         | Image playground                                                                                                    |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/assets/screenshots/card-workbench.webp" alt="CSS 3D card editor with stage controls" /> | <img src="docs/assets/screenshots/paper-media.webp" alt="Generated paper mechanism loaded into the image editor" /> |
+| **GSAP export**                                                                                        | **Responsive editor**                                                                                               |
+| <img src="docs/assets/screenshots/gsap-export.webp" alt="GSAP timeline beside the animated card" />    | <img src="docs/assets/screenshots/mobile-editor.webp" alt="Full mode on a phone" />                                 |
 
 ## Features
 
-- **Dual rendering**: edit and preview with the **CSS** engine or the
-  **Three.js** engine, on the same state.
-- **Visual timeline** with keyframes, multi-select, scrubbing, and per-track
-  easing controls.
-- **Transform controls** for perspective, translate, rotate, scale, skew,
-  filters, and appearance.
-- **Local persistence** of the document and undo/redo history with
-  automatic session restore.
-- **Media support**: image, video (`.webm`), and `.glb` / `.gltf` 3D models.
-- **Code export** to CSS, GSAP, Anime.js, and Three.js.
-- **Tokenized design system** in Tailwind for consistent visual utilities.
-- **Automated quality gates**: typecheck, lint, test, build, and local
-  log files.
+- Easy mode shows the whole motion as a trail of poses. Record with the pointer, touch or arrow keys, or start from one of 57 moves.
+- Full mode adds numeric controls, axis handles, grouped tracks, multi-selection and a speed editor. Switching modes preserves the document and undo history.
+- Animate a card, cube, text, image, WebM video or GLB/GLTF model. The 3D viewer loads on demand.
+- Save the current document and uploaded media in local storage. Undo and redo keep up to 50 snapshots during the session.
+- Export CSS, GSAP, Anime.js or Three.js using the same timeline and track controls as playback.
 
 ## Stack
 
@@ -69,7 +58,7 @@ animation target.
 ### Requirements
 
 - **pnpm** `>=12`
-- **Node.js** `>= 22.22.2` (required by the current test environment)
+- **Node.js** 26 LTS (see `engines` for other supported versions)
 
 ### Install
 
@@ -86,39 +75,40 @@ pnpm run dev
 The local server defaults to `http://127.0.0.1:3000`. Set `VITE_HOST` only
 when the development server must be reachable from another interface.
 
-The editor is local-first. Documents and history stay in browser storage, and
-uploaded media is processed in the current browser session. There are no
-accounts, analytics, or application telemetry.
+The editor stores the current document and uploaded media in this browser.
+Undo history lasts for the session. There are no accounts, analytics or
+application telemetry.
 
 ## Scripts
 
 The most important scripts are listed below. Several of them also write
 timestamped logs to `logs/` via `scripts/run-with-log.mjs`.
 
-| Script                   | Description                              |
-| ------------------------ | ---------------------------------------- |
-| `pnpm run dev`           | Start the dev server with Vite+          |
-| `pnpm run check`         | Run the integrated Vite+ checks          |
-| `pnpm run typecheck`     | Run `tsc --noEmit`                       |
-| `pnpm run lint`          | Run `oxlint --deny-warnings`             |
-| `pnpm run lint:fix`      | Auto-fix lint issues with OXC            |
-| `pnpm run format`        | Format the project with `oxfmt`          |
-| `pnpm run format:check`  | Verify formatting without writing        |
-| `pnpm run test`          | Run the Vitest suite                     |
-| `pnpm run test:watch`    | Run the suite in watch mode              |
-| `pnpm run test:coverage` | Generate coverage reports in `coverage/` |
-| `pnpm run build`         | Build for production into `dist/`        |
-| `pnpm run preview`       | Preview the local production build       |
-| `pnpm run clean`         | Remove `dist/`, `coverage/`, and `logs/` |
+| Script                   | Description                                         |
+| ------------------------ | --------------------------------------------------- |
+| `pnpm run dev`           | Start the dev server with Vite+                     |
+| `pnpm run tray`          | Open the optional local server tray icon on Windows |
+| `pnpm run check`         | Run the integrated Vite+ checks                     |
+| `pnpm run typecheck`     | Run `tsc --noEmit`                                  |
+| `pnpm run lint`          | Run `oxlint --deny-warnings`                        |
+| `pnpm run lint:fix`      | Auto-fix lint issues with OXC                       |
+| `pnpm run format`        | Format the project with `oxfmt`                     |
+| `pnpm run format:check`  | Verify formatting without writing                   |
+| `pnpm run test`          | Run the Vitest suite                                |
+| `pnpm run test:watch`    | Run the suite in watch mode                         |
+| `pnpm run test:coverage` | Generate coverage reports in `coverage/`            |
+| `pnpm run build`         | Build for production into `dist/`                   |
+| `pnpm run preview`       | Preview the local production build                  |
+| `pnpm run clean`         | Remove `dist/`, `coverage/`, and `logs/`            |
 
 ## Usage flow
 
-1. **Pick the stage element**: card, cube, text, image, or model.
-2. **Adjust transforms and styles** from the sidebar.
-3. **Add keyframes** with the diamond button next to each property.
-4. **Edit easing and time** directly on the timeline.
-5. **Preview the result** with scrub, play/pause, and loop.
-6. **Export the code** from the lower panel for the selected engine.
+1. Choose an object and a move, or press **R** to record a gesture.
+2. Select a pose to change its values. Select a curve to change the speed of that stretch.
+3. Press **M** for Full mode. Drag numbers, add keys with the diamonds or box-select keys in the timeline.
+4. Press **Space** to play. Select **Code**, choose a format and use **Copy code**.
+
+See the [usage guide](docs/USAGE.md) for keyboard shortcuts and setup for each export.
 
 ## Documentation
 

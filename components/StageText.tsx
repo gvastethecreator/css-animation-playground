@@ -38,7 +38,7 @@ const StageText = React.forwardRef<HTMLDivElement, StageTextProps>(
         showStageUI={showStageUI}
         willChangeString={willChangeString}
         layerGap={0} // Text is a single layer, so no gap
-        className="w-auto h-auto"
+        className="w-max h-auto leading-[1.2]"
         sizeFromFirstLayer
         onClick={onClick}
       >

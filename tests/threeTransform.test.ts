@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { documentPropertyToThreeGsap, documentToThreePose, degreesToRadians } from '../utils/threeTransform';
 
 describe('documentToThreePose', () => {
-  it('mirrors CSS Y and negates all Euler axes to match the stage canvas', () => {
+  it('mirrors CSS Y and negates rotations about X and Z to match the stage canvas', () => {
     const pose = documentToThreePose({
       translateX: 10,
       translateY: 20,
@@ -18,7 +18,7 @@ describe('documentToThreePose', () => {
     expect(pose.position).toEqual({ x: 10, y: -20, z: 30 });
     expect(pose.rotationRad).toEqual({
       x: degreesToRadians(-15),
-      y: degreesToRadians(-45),
+      y: degreesToRadians(45),
       z: degreesToRadians(-90),
     });
     expect(pose.scale).toEqual({ x: 2, y: 3, z: 4 });
@@ -40,7 +40,7 @@ describe('documentPropertyToThreeGsap', () => {
     expect(documentPropertyToThreeGsap('rotateY', 90)).toEqual({
       group: 'pivot',
       property: 'rotation.y',
-      value: degreesToRadians(-90),
+      value: degreesToRadians(90),
     });
   });
 });

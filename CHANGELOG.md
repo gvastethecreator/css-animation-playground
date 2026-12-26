@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **CSS 3D Playground** are documented here. The format
+All notable changes to **CSS Animation Playground** are documented here. The format
 is based on [Keep a Changelog](https://keepachangelog.com/) and the project
 adheres to [Semantic Versioning](https://semver.org/) as far as the
 application surface allows.
@@ -9,73 +9,43 @@ application surface allows.
 
 ### Added
 
-- Confirm dialog before Reset scene. Media errors show in the header chrome
-  instead of `alert`. Engine selector states that CSS and Three.js preview the
-  stage while GSAP and Anime.js change export only. Model placeholder can
-  switch to Three.js. Keyboard help is a dialog, lists Ctrl on non-Mac, and
-  opens with `?`.
-- Responsive compact editor layout, reduced-motion handling, and accessible
-  names for icon-only camera, timeline, history, and tooltip controls.
+- Easy and Full modes share the same document, poses, clipboard and undo history. Record gestures with a pointer, touch or keyboard.
+- Explore 57 illustrated moves, edit values with arithmetic, select grouped keys and adjust individual speed curves.
+- Export CSS, GSAP, Anime.js and Three.js with per-track timing, elastic controls and the same transform order as the preview. Three.js now rotates around Y in the same direction as CSS.
 - Safe `clean` command and dependency maintenance VS Code tasks.
 - Minimal GitHub Actions CI running `typecheck`, `lint`, `test`, and `build`.
 - `CONTRIBUTING.md`, `SECURITY.md`, and `CODE_OF_CONDUCT.md`.
 - MIT `LICENSE`.
-- `tests/codeOutputPanel.test.tsx`: 10 targeted tests for the
-  `CodeOutputPanel` code-export branches (CSS keyframes, GSAP timeline,
-  anime.js keyframe arrays, three.js pivotGroup output, 3D model warning,
-  panel collapse).
+- Export checks cover copy fidelity and the generated timeline for each engine.
 
 ### Changed
 
-- Test runner is Vitest 5 (`vp test` / `vite-plus/test`) via pnpm overrides
-  while Vite+ 0.3.0 still vendors Vitest 4.1.11.
-- `lucide-react` 1.40.0, `@types/node` 26.4.1, `@types/react-dom` 19.2.7.
-- `packageManager` pin is `pnpm@12.0.0`.
-- All direct dependencies moved to their latest releases, including
-  TypeScript 7, Vite+ 0.3.0, Three r185, jsdom 30, and jest-dom 7.0.1.
+- Updated Vite+ to 1.12, TypeScript to 7.1, Three.js to r188 and jsdom to 31. Tests use the Vitest 5 runner in Vite+.
+- Kept the pnpm 12.0.0 pin and disabled the global virtual store.
+- Refreshed the social preview and added an optional tray launcher for local development.
 - Vite, Vitest, Oxlint, and Oxfmt now come from the integrated Vite+
   toolchain; `pnpm-workspace.yaml` keeps Vite core and Vite+ aligned.
 - The development server now binds to `127.0.0.1` by default.
-- The Node.js requirement is now `>=22.22.2` for the current test stack.
+- Documented Node 26 as the recommended runtime and aligned the supported ranges with the test stack.
 - README and remaining live docs translated to English.
 - Header "View source on GitHub" link now points to
   `https://github.com/gvastethecreator/css-animation-playground`.
 - `.vscode/settings.json` no longer carries a personal local path.
 - `package.json` now declares the project name, description, keywords,
   `repository`, `homepage`, and `bugs` fields for the public repository.
-- Anime.js promoted to an officially supported code-export target
-  alongside CSS, GSAP, and Three.js. The "legacy" framing in `README.md`
-  is dropped; the open scope decision has been removed from
-  `TECH-DEBT.md`.
-- Cross-cutting operator docs were stripped from the public tree. Live
-  docs stay in `docs/` (`README.md`, `USAGE.md`, `DEPENDENCIES.md`,
-  `codemap/`). Historical English notes in this changelog remain. Dated
-  operator reviews left the tracked tree.
+- Anime.js exports use the version 3 API.
 
 ### Fixed
 
 - The Node `--localstorage-file` warning that surfaced once per Vitest
   worker under Node 25 is now suppressed via `NODE_NO_WARNINGS=1` in
   `scripts/run-with-log.mjs` for `test`, `coverage`, `lint`, `lint-fix`,
-  and `check` labels. The full Vitest suite runs clean
-  (`Test Files 12 passed (12) | Tests 119 passed (119)`).
+  and `check` labels.
 
 ### Removed
 
-- Operator internals `CONTEXT.md`, `TECH-DEBT.md`, `docs/architecture.md`, `docs/code-rules.md`, `docs/design.md`, `docs/design-system.md`, and `docs/prd.md` from the tracked tree.
-- Dated operator reviews and the work log from tracked `docs/` (local archive only).
-- Superseded direct Vitest/Oxlint/Oxfmt dependencies and their duplicate
-  formatter configuration.
-- Obsolete `scripts/run-vp-check.mjs` wrapper.
-- `eslint.config.js` (empty stub; project uses OXC `oxlint`/`oxfmt`).
-- `metadata.json` (leftover from upstream scaffolding template; unused).
-- `.prettierrc` (dead config; referenced a `prettier-plugin-tailwindcss`
-  plugin that was not installed; project uses OXC `oxfmt` with
-  `.oxfmtrc.json`).
-- Personal Windows path and personal GitHub URL from git history via
-  `git filter-repo`.
-- `TECH-DEBT.md` items 1 (`--localstorage-file` warning) and 2
-  (Three.js chunk further optimization); both resolved.
+- Removed the superseded editor panels and their independent resize and preview code.
+- Removed duplicate lint and format configuration.
 
 ## [0.2.0] - 2026
 

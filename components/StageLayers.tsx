@@ -1,7 +1,6 @@
 import React from 'react';
 import { TransformState } from '../types';
 import { getTransformString, getFilterString } from '../utils/styleUtils';
-import Tooltip from './Tooltip';
 
 interface StageLayersProps {
   transforms: TransformState;
@@ -27,7 +26,7 @@ const StageLayers = React.forwardRef<HTMLDivElement, StageLayersProps>(
       children,
       className = '',
       layerGap = 20,
-      showStageUI,
+
       willChangeString,
       sizeFromFirstLayer = false,
       onClick,
@@ -53,28 +52,11 @@ const StageLayers = React.forwardRef<HTMLDivElement, StageLayersProps>(
     return (
       <div
         ref={ref}
-        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 preserve-3d ${className} ${transitionClass}`}
+        className={`absolute left-1/2 pointer-events-auto top-1/2 -translate-x-1/2 -translate-y-1/2 preserve-3d ${className} ${transitionClass}`}
         style={targetStyle}
         onClick={onClick}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        {/* Transform Origin Marker */}
-        {showStageUI && (
-          <Tooltip
-            content={`Transform Origin: ${transforms.transformOriginX.toFixed(0)}%, ${transforms.transformOriginY.toFixed(0)}%, ${transforms.transformOriginZ.toFixed(0)}px`}
-          >
-            <div
-              className="absolute z-50 w-4 h-4 rounded-full bg-yellow-500/50 border-2 border-yellow-400 pointer-events-none"
-              style={{
-                left: `${transforms.transformOriginX}%`,
-                top: `${transforms.transformOriginY}%`,
-                transform: `translate3d(-50%, -50%, ${transforms.transformOriginZ}px) translateZ(1px)`,
-              }}
-            >
-              <div className="w-1 h-1 bg-yellow-300 rounded-full m-auto" />
-            </div>
-          </Tooltip>
-        )}
         {layers.map((child, index) => {
           const zOffset = isExploded ? (index - midIndex) * layerGap : 0;
           const positionClass = sizeFromFirstLayer && index === 0 ? 'relative' : 'absolute inset-0';

@@ -10,10 +10,17 @@
       "isBackground": true
     },
     {
+      "label": "Tray",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["run", "tray"],
+      "problemMatcher": []
+    },
+    {
       "label": "🧪 Test",
       "type": "shell",
       "command": "pnpm",
-      "args": ["run", "test"],
+      "args": ["run", "test", "--run"],
       "problemMatcher": [],
       "group": {
         "kind": "test",
@@ -25,8 +32,7 @@
       "type": "shell",
       "command": "pnpm",
       "args": ["run", "test:watch"],
-      "problemMatcher": [],
-      "isBackground": true
+      "problemMatcher": []
     },
     {
       "label": "🧹 Lint",
