@@ -1,6 +1,6 @@
 # Dependency notes
 
-Use Node 26 and the pinned pnpm 12.0.0. Run `pnpm install --frozen-lockfile` to reproduce the versions in the lockfile. Keep Vite+ and its Vite core alias in the workspace catalog in sync with the Vite+ package.
+Use Node 26 and the pinned pnpm 12.30.1. Run `pnpm install --frozen-lockfile` to reproduce the versions in the lockfile. Keep Vite+ and its Vite core alias in the workspace catalog in sync with the Vite+ package.
 
 ## Editor
 

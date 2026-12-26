@@ -34,7 +34,7 @@ The Three.js module uses GSAP for timing. Add `mover` to your scene, attach your
 
 ### Install
 
-Use Node.js 26 and the pinned pnpm 12.0.0. Other supported Node versions are listed in `package.json`.
+Use Node.js 26 and the pinned pnpm 12.30.1. Other supported Node versions are listed in `package.json`.
 
 ```bash
 pnpm install

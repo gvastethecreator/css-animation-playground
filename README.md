@@ -57,7 +57,7 @@ The project uses **pnpm on Node.js** with **Vite+ on Vite 8**,
 
 ### Requirements
 
-- **pnpm** `>=12`
+- **pnpm** `>=12.10.0`
 - **Node.js** 26 LTS (see `engines` for other supported versions)
 
 ### Install

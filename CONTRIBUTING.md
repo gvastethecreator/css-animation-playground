@@ -13,7 +13,7 @@ This project welcomes bug reports, fixes, and small features that match the exis
 
 ## Local setup
 
-Requirements: pnpm `>=12` and Node.js `>= 22.22.2`.
+Requirements: pnpm `>=12.10.0` and Node.js `>= 22.22.2`.
 
 ```bash
 pnpm install

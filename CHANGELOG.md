@@ -21,7 +21,7 @@ application surface allows.
 ### Changed
 
 - Updated Vite+ to 1.12, TypeScript to 7.1, Three.js to r188 and jsdom to 31. Tests use the Vitest 5 runner in Vite+.
-- Kept the pnpm 12.0.0 pin and disabled the global virtual store.
+- Updated pnpm to 12.30.1 and disabled the global virtual store.
 - Refreshed the social preview and added an optional tray launcher for local development.
 - Vite, Vitest, Oxlint, and Oxfmt now come from the integrated Vite+
   toolchain; `pnpm-workspace.yaml` keeps Vite core and Vite+ aligned.

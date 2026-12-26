@@ -4,7 +4,7 @@ Always-on rules for CSS Animation Playground.
 
 ## Stack and workspace
 
-- Keep `packageManager` at `pnpm@12.0.0`. Do not change manager, bundler, or framework without approval.
+- Keep `packageManager` at `pnpm@12.30.1`. Do not change manager, bundler, or framework without approval.
 - Log sink is `logs/` via `scripts/run-with-log.mjs`. Other folders must not collect logs.
 - Do not write tickets under tracked `docs/`. Live operator notes belong in `.scratch/`. Never print or commit secrets.
 
