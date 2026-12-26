@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import React from 'react';
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { describe, expect, it } from 'vite-plus/test';
 import { render } from '@testing-library/react';
 import StageImage from '../components/StageImage';
 import { defaultTransformState } from '../types';
@@ -16,7 +16,6 @@ describe('StageImage', () => {
         isPlaying={false}
         imageDataUrl="data:image/png;base64,image"
         mediaType="image"
-        onFileChange={vi.fn()}
         showStageUI
         willChangeString="auto"
         isExploded={false}
@@ -36,7 +35,6 @@ describe('StageImage', () => {
         isPlaying={false}
         imageDataUrl="data:video/mp4;base64,video"
         mediaType="video"
-        onFileChange={vi.fn()}
         showStageUI
         willChangeString="auto"
         isExploded={false}

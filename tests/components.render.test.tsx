@@ -1,7 +1,6 @@
-import { it, expect, vi, beforeEach, describe } from 'vite-plus/test';
+import { it, expect, vi, beforeEach } from 'vite-plus/test';
 import { render, screen, fireEvent, renderHook, act } from '@testing-library/react';
-import { defaultTransformState } from '../types';
-import StageModel from '../components/StageModel';
+import { StagePrompt } from '../components/StagePrompt';
 import { useEditor } from '../hooks/useEditor';
 import { useAppStore } from '../store/useAppStore';
 import { NumbersPanel } from '../components/full/NumbersPanel';
@@ -51,28 +50,9 @@ it('can close the keyboard reference', () => {
   fireEvent.click(screen.getByTitle('Close'));
   expect(result.current.overlay).toBeNull();
 });
-describe('StageModel placeholder', () => {
-  const modelProps = {
-    transforms: { ...defaultTransformState },
-    isAdjusting: false,
-    isPlaying: false,
-    onFileChange: vi.fn(),
-    showStageUI: false,
-    willChangeString: 'auto',
-    isExploded: false,
-  };
-
-  it('calls onSwitchToThreeJs from the loaded-model placeholder', () => {
-    const onSwitchToThreeJs = vi.fn();
-    render(
-      <StageModel
-        {...modelProps}
-        modelDataUrl="data:model/gltf-binary;base64,abc"
-        onSwitchToThreeJs={onSwitchToThreeJs}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to Three.js' }));
-    expect(onSwitchToThreeJs).toHaveBeenCalledOnce();
-  });
+it('returns to Three.js from the loaded model prompt', () => {
+  const onSwitchToThreeJs = vi.fn();
+  render(<StagePrompt kind="model" onSwitchToThreeJs={onSwitchToThreeJs} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Switch to Three.js' }));
+  expect(onSwitchToThreeJs).toHaveBeenCalledOnce();
 });

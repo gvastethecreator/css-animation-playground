@@ -16,7 +16,7 @@ import StageCard from './StageCard';
 import StageText from './StageText';
 import StageCube from './StageCube';
 import StageImage from './StageImage';
-import StageModel from './StageModel';
+import { StagePrompt } from './StagePrompt';
 const ThreeCanvas = lazy(() => import('./ThreeCanvas'));
 export function Stage({ ed, rec }: TransportProps) {
   const { app, media, full, size, sample, tl, tool } = ed;
@@ -61,6 +61,7 @@ export function Stage({ ed, rec }: TransportProps) {
   const [a, d, kx, ky] = pair[tool];
   const q = quad(v, size).map((p) => p.map((z) => z * s));
   const model = object === 'model' && !!media.modelDataUrl && ed.three;
+  const prompt = object === 'model' && !model ? 'model' : object === 'image' && !media.imageDataUrl ? 'image' : null;
   function zoom(factor: number, px = 0, py = 0) {
     ed.view(zoomAt({ x, y, s }, factor, px, py));
   }
@@ -82,11 +83,11 @@ export function Stage({ ed, rec }: TransportProps) {
     });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [object, model, ed.setSize]);
+  }, [object, model, prompt, ed.setSize]);
   useLayoutEffect(() => {
     const node = stage.current!;
     function wheel(e: WheelEvent) {
-      if (!full || rec.frame) return;
+      if (!full || rec.frame || prompt) return;
       e.preventDefault();
       const box = node.getBoundingClientRect();
       zoom(s * Math.exp(-e.deltaY * 0.0015), e.clientX - box.left - w / 2, e.clientY - box.top - h / 2);
@@ -167,14 +168,14 @@ export function Stage({ ed, rec }: TransportProps) {
         onDrop={files.handleDrop}
         data-drop={files.isDraggingOver || undefined}
         onPointerDownCapture={(e) => {
-          if (full && e.altKey && !rec.frame) {
+          if (full && e.altKey && !rec.frame && !prompt) {
             e.stopPropagation();
             drag(e, (dx, dy) => ed.view({ x: x + dx, y: y + dy, s }));
           }
         }}
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest('button,label,input')) return;
-          if (full && !rec.frame) drag(e, (dx, dy) => ed.view({ x: x + dx, y: y + dy, s }));
+          if (full && !rec.frame && !prompt) drag(e, (dx, dy) => ed.view({ x: x + dx, y: y + dy, s }));
         }}
       >
         {full && app.uiState.showGrid && (
@@ -185,84 +186,100 @@ export function Stage({ ed, rec }: TransportProps) {
             }}
           />
         )}
-        <svg className="chrono" aria-hidden viewBox={[-w / 2 - x, -h / 2 - y, w, h].join(' ')}>
-          {rec.frame ? (
-            <Chrono frames={rec.frame.trail.map((v) => quad(v, size))} poses={[]} scale={s} trail={color} />
+        {prompt ? (
+          media.isLoadingModel ? (
+            loading
           ) : (
-            (!full || ed.moments) && poses.length > 0 && <Chrono frames={frames} poses={poses} scale={s} />
-          )}
-        </svg>
-        {model ? (
-          <Suspense fallback={loading}>
-            <ThreeCanvas onError={media.rejectMedia} url={media.modelDataUrl!} pose={v} w={w} h={h} x={x} y={y} s={s} />
-          </Suspense>
-        ) : (
-          <div className="cam" style={{ transform: `translate(${x}px,${y}px)` }}>
-            <div
-              className="lens"
-              style={{
-                width: W,
-                height: H,
-                left: -W / 2,
-                top: -H / 2,
-                transform: `scale(${s})`,
-                perspective: v.perspective,
-                perspectiveOrigin: `${v.perspectiveOriginX}% ${v.perspectiveOriginY}%`,
-              }}
-              onPointerDown={(e) => {
-                if (!(e.target as Element).closest('label,input,button')) start(e);
-              }}
-            >
-              {object === 'card' ? (
-                <StageCard {...shared} style={style.card} />
-              ) : object === 'text' ? (
-                <StageText {...shared} style={style.text} />
-              ) : object === 'cube' ? (
-                <StageCube {...shared} style={style.cube} />
-              ) : object === 'image' ? (
-                <StageImage
-                  {...shared}
-                  mediaType={media.mediaType}
-                  imageDataUrl={media.imageDataUrl}
-                  onFileChange={media.handleFileChange}
-                  onError={media.rejectMedia}
-                  reduced={ed.reduced}
-                />
-              ) : (
-                <StageModel
-                  {...shared}
-                  modelDataUrl={media.modelDataUrl}
-                  onFileChange={media.handleFileChange}
-                  onSwitchToThreeJs={() => app.setAnimationEngine('threejs')}
-                />
-              )}
-            </div>
-          </div>
-        )}
-        {media.isLoadingModel && loading}
-        <svg className="front" aria-hidden viewBox={[-w / 2 - x, -h / 2 - y, w, h].join(' ')}>
-          <polygon
-            className="cur"
-            points={poly(q)}
-            stroke={color}
-            style={{ pointerEvents: model ? 'all' : 'none' }}
-            onPointerDown={(e) => start(e)}
-          />
-        </svg>
-        {full && !rec.frame ? (
-          <AxisHandles ed={ed} w={w} h={h} x={x} y={y} s={s} start={start} />
-        ) : (
-          !rec.frame &&
-          tool !== 'move' &&
-          q.map(([px, py], i) => (
-            <button
-              className="h"
-              key={i}
-              title={KIND[tool][0] + ' corner ' + (i + 1)}
-              style={{ left: w / 2 + x + px, top: h / 2 + y + py }}
-              onPointerDown={(e) => start(e)}
+            <StagePrompt
+              kind={prompt}
+              onSwitchToThreeJs={
+                prompt === 'model' && media.modelDataUrl ? () => app.setAnimationEngine('threejs') : undefined
+              }
             />
-          ))
+          )
+        ) : (
+          <>
+            <svg className="chrono" aria-hidden viewBox={[-w / 2 - x, -h / 2 - y, w, h].join(' ')}>
+              {rec.frame ? (
+                <Chrono frames={rec.frame.trail.map((v) => quad(v, size))} poses={[]} scale={s} trail={color} />
+              ) : (
+                (!full || ed.moments) && poses.length > 0 && <Chrono frames={frames} poses={poses} scale={s} />
+              )}
+            </svg>
+            {model ? (
+              <Suspense fallback={loading}>
+                <ThreeCanvas
+                  onError={media.rejectMedia}
+                  url={media.modelDataUrl!}
+                  pose={v}
+                  w={w}
+                  h={h}
+                  x={x}
+                  y={y}
+                  s={s}
+                />
+              </Suspense>
+            ) : (
+              <div className="cam" style={{ transform: `translate(${x}px,${y}px)` }}>
+                <div
+                  className="lens"
+                  style={{
+                    width: W,
+                    height: H,
+                    left: -W / 2,
+                    top: -H / 2,
+                    transform: `scale(${s})`,
+                    perspective: v.perspective,
+                    perspectiveOrigin: `${v.perspectiveOriginX}% ${v.perspectiveOriginY}%`,
+                  }}
+                  onPointerDown={(e) => {
+                    if (!(e.target as Element).closest('label,input,button')) start(e);
+                  }}
+                >
+                  {object === 'card' ? (
+                    <StageCard {...shared} style={style.card} />
+                  ) : object === 'text' ? (
+                    <StageText {...shared} style={style.text} />
+                  ) : object === 'cube' ? (
+                    <StageCube {...shared} style={style.cube} />
+                  ) : (
+                    <StageImage
+                      {...shared}
+                      mediaType={media.mediaType}
+                      imageDataUrl={media.imageDataUrl!}
+                      onError={media.rejectMedia}
+                      reduced={ed.reduced}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+            {media.isLoadingModel && loading}
+            <svg className="front" aria-hidden viewBox={[-w / 2 - x, -h / 2 - y, w, h].join(' ')}>
+              <polygon
+                className="cur"
+                points={poly(q)}
+                stroke={color}
+                style={{ pointerEvents: model ? 'all' : 'none' }}
+                onPointerDown={(e) => start(e)}
+              />
+            </svg>
+            {full && !rec.frame ? (
+              <AxisHandles ed={ed} w={w} h={h} x={x} y={y} s={s} start={start} />
+            ) : (
+              !rec.frame &&
+              tool !== 'move' &&
+              q.map(([px, py], i) => (
+                <button
+                  className="h"
+                  key={i}
+                  title={KIND[tool][0] + ' corner ' + (i + 1)}
+                  style={{ left: w / 2 + x + px, top: h / 2 + y + py }}
+                  onPointerDown={(e) => start(e)}
+                />
+              ))
+            )}
+          </>
         )}
         {!full && <Tools ed={ed} />}
         {live && (

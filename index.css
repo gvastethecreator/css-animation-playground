@@ -3550,6 +3550,33 @@ button.gt:hover {
   background-size: 55px 55px;
   pointer-events: none;
 }
+.stage-prompt {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(290px, 90%);
+  height: min(168px, 60%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: #171717;
+  border: 1px dashed #555;
+  border-radius: 8px;
+}
+.stage-prompt:hover {
+  border-color: var(--ink);
+}
+.stage-prompt svg {
+  color: var(--dim);
+}
+.stage-prompt strong {
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 14px;
+}
 .model-status {
   position: absolute;
   left: 50%;
