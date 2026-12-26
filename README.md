@@ -9,7 +9,7 @@
   <a href="https://github.com/gvastethecreator/css-animation-playground/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/gvastethecreator/css-animation-playground.svg?workflow=CI&branch=main&variant=secondary&size=xs" /></a>
   <a href="https://gvastethecreator.github.io/css-animation-playground/"><img alt="Open the live playground" src="https://shieldcn.dev/badge/live-playground-7c3aed.svg?logo=githubpages&variant=branded&size=xs" /></a>
   <a href="https://nodejs.org/"><img alt="Node.js 22 or newer" src="https://shieldcn.dev/badge/runtime-Node.js%2022%2B-339933.svg?logo=nodedotjs&logoColor=fff&variant=branded&size=xs" /></a>
-  <a href="https://github.com/gvastethecreator/css-animation-playground/stargazers"><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/gvastethecreator/css-animation-playground.svg?variant=secondary&size=xs" /></a>
+  <a href="https://github.com/gvastethecreator/css-animation-playground"><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/gvastethecreator/css-animation-playground.svg?variant=secondary&size=xs" /></a>
   <a href="LICENSE"><img alt="MIT license" src="https://shieldcn.dev/github/license/gvastethecreator/css-animation-playground.svg?variant=secondary&size=xs" /></a>
 </p>
 
