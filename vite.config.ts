@@ -35,7 +35,6 @@ export default defineConfig({
     trailingComma: 'all',
     printWidth: 120,
     tabWidth: 2,
-    ignorePatterns: ['docs/codemap/**'],
   },
   lint: {
     options: {
