@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import React from 'react';
 import { StageMediaType, TransformState } from '../types';
 import StageLayers from './StageLayers';
@@ -33,6 +34,7 @@ const StageImage = React.forwardRef<HTMLDivElement, StageImageProps>(
     },
     ref,
   ) => {
+    const { word } = useWords();
     const video = React.useRef<HTMLVideoElement>(null);
     React.useEffect(() => {
       if (!video.current || !reduced) return;
@@ -76,7 +78,7 @@ const StageImage = React.forwardRef<HTMLDivElement, StageImageProps>(
           ) : (
             <img
               src={imageDataUrl}
-              alt="User uploaded content"
+              alt={word('User uploaded content')}
               onError={onError}
               className="w-auto h-auto object-contain drop-shadow-2xl"
               style={mediaStyle}

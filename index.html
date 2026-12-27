@@ -2,37 +2,93 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      {
+        let choice;
+        try {
+          choice = localStorage.getItem('site.language');
+        } catch {}
+        const preferred = navigator.languages.find((tag) => /^(en|es)(-|$)/i.test(tag));
+        const robot =
+          navigator.webdriver ||
+          /bot|crawler|spider|slurp|facebookexternalhit|preview|lighthouse|headless|whatsapp/i.test(
+            navigator.userAgent,
+          );
+        if (
+          location.pathname === '%BASE_URL%' &&
+          !robot &&
+          (choice === 'es' || (!choice && /^es/i.test(preferred || '')))
+        ) {
+          document.documentElement.hidden = true;
+          location.replace('%BASE_URL%es/' + location.search + location.hash);
+        }
+      }
+    </script>
+    <link rel="alternate" hreflang="en" href="https://css-animation-playground.gvaste.dev/" />
+    <link rel="alternate" hreflang="es" href="https://css-animation-playground.gvaste.dev/es/" />
+    <link rel="alternate" hreflang="x-default" href="https://css-animation-playground.gvaste.dev/" />
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="canonical" href="https://css-animation-playground.gvaste.dev/" />
+    <link
+      data-en="https://css-animation-playground.gvaste.dev/"
+      data-es="https://css-animation-playground.gvaste.dev/es/"
+      rel="canonical"
+      href="https://css-animation-playground.gvaste.dev/"
+    />
     <meta
+      data-en="Record motion by dragging, fine-tune keyframes and easing, then copy the animation as CSS, GSAP, Anime.js or Three.js."
+      data-es="Grabá un movimiento al arrastrar un objeto, ajustá los fotogramas clave y las curvas y copiá el resultado como CSS, GSAP, Anime.js o Three.js."
       name="description"
       content="Record motion by dragging, fine-tune keyframes and easing, then copy the animation as CSS, GSAP, Anime.js or Three.js."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CSS Animation Playground" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:url" content="https://css-animation-playground.gvaste.dev/" />
+    <meta data-en="en_US" data-es="es_AR" property="og:locale" content="en_US" />
+    <meta
+      data-en="https://css-animation-playground.gvaste.dev/"
+      data-es="https://css-animation-playground.gvaste.dev/es/"
+      property="og:url"
+      content="https://css-animation-playground.gvaste.dev/"
+    />
     <meta property="og:title" content="CSS Animation Playground" />
     <meta
+      data-en="Record motion by dragging, fine-tune keyframes and easing, then copy the animation as CSS, GSAP, Anime.js or Three.js."
+      data-es="Grabá un movimiento al arrastrar un objeto, ajustá los fotogramas clave y las curvas y copiá el resultado como CSS, GSAP, Anime.js o Three.js."
       property="og:description"
       content="Record motion by dragging, fine-tune keyframes and easing, then copy the animation as CSS, GSAP, Anime.js or Three.js."
     />
-    <meta property="og:image" content="https://css-animation-playground.gvaste.dev/playground-studio.jpg" />
+    <meta
+      data-en="https://css-animation-playground.gvaste.dev/playground-studio.jpg"
+      data-es="https://css-animation-playground.gvaste.dev/playground-es.jpg"
+      property="og:image"
+      content="https://css-animation-playground.gvaste.dev/playground-studio.jpg"
+    />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
+      data-en="CSS Animation Playground in Full mode with a rotating card, colored keyframes and an easing curve."
+      data-es="CSS Animation Playground en modo completo con una tarjeta que gira, fotogramas clave de colores y una curva de ritmo."
       property="og:image:alt"
       content="CSS Animation Playground in Full mode with a rotating card, colored keyframes and an easing curve."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="CSS Animation Playground" />
     <meta
+      data-en="Record motion by dragging, fine-tune keyframes and easing, then copy the animation as CSS, GSAP, Anime.js or Three.js."
+      data-es="Grabá un movimiento al arrastrar un objeto, ajustá los fotogramas clave y las curvas y copiá el resultado como CSS, GSAP, Anime.js o Three.js."
       name="twitter:description"
       content="Record motion by dragging, fine-tune keyframes and easing, then copy the animation as CSS, GSAP, Anime.js or Three.js."
     />
-    <meta name="twitter:image" content="https://css-animation-playground.gvaste.dev/playground-studio.jpg" />
     <meta
+      data-en="https://css-animation-playground.gvaste.dev/playground-studio.jpg"
+      data-es="https://css-animation-playground.gvaste.dev/playground-es.jpg"
+      name="twitter:image"
+      content="https://css-animation-playground.gvaste.dev/playground-studio.jpg"
+    />
+    <meta
+      data-en="CSS Animation Playground in Full mode with a rotating card, colored keyframes and an easing curve."
+      data-es="CSS Animation Playground en modo completo con una tarjeta que gira, fotogramas clave de colores y una curva de ritmo."
       name="twitter:image:alt"
       content="CSS Animation Playground in Full mode with a rotating card, colored keyframes and an easing curve."
     />

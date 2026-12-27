@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { memo, useMemo, useEffect, useRef } from 'react';
 import { generateCodeExport, type CodeExportInput } from '../utils/codeExport';
 import { paintCode } from '../utils/paintCode';
@@ -30,6 +31,7 @@ const Lines = memo(function Lines({ text }: { text: string }) {
   );
 });
 export default function CodeOutputPanel({ setEngine, time, copy, visible, ...input }: Props) {
+  const { word } = useWords();
   const { engine, animationData, trackControls, transforms, timelineState, engineConfig, size, stageElement } = input;
   const getCode = () =>
     generateCodeExport({
@@ -76,7 +78,7 @@ export default function CodeOutputPanel({ setEngine, time, copy, visible, ...inp
             ))}
           </div>
           {stageElement === 'model' && engine !== 'threejs' && (
-            <p className="px-4">Use Three.js for 3D models. This code animates an HTML element.</p>
+            <p className="px-4">{word('Use Three.js for 3D models. This code animates an HTML element.')}</p>
           )}
           <pre ref={pre}>
             <code>
@@ -90,7 +92,7 @@ export default function CodeOutputPanel({ setEngine, time, copy, visible, ...inp
         </section>
       )}
       <button className="copy" onClick={() => copy(visible ? code : getCode())}>
-        Copy code
+        {word('Copy code')}
       </button>
     </>
   );

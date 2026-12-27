@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import React from 'react';
 import { StageStyle, TransformState } from '../types';
 import StageLayers from './StageLayers';
@@ -21,6 +22,7 @@ const StageCard = React.forwardRef<HTMLDivElement, StageCardProps>(
     { transforms, isExploded, isAdjusting, isPlaying, style, showStageUI, willChangeString, onClick, imageDataUrl },
     ref,
   ) => {
+    const { word } = useWords();
     return (
       <StageLayers
         ref={ref}
@@ -38,8 +40,8 @@ const StageCard = React.forwardRef<HTMLDivElement, StageCardProps>(
           CSS 3D
         </div>
         <div className="card-paper" />
-        <img src={imageDataUrl || defaultCardImage} alt="Paper mechanism" draggable={false} />
-        <div className="card-caption">{isExploded ? 'Paper mechanism' : ''}</div>
+        <img src={imageDataUrl || defaultCardImage} alt={word('Paper mechanism')} draggable={false} />
+        <div className="card-caption">{isExploded ? word('Paper mechanism') : ''}</div>
         <div className="card-frame" />
       </StageLayers>
     );

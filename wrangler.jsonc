@@ -1,0 +1,12 @@
+{
+  "name": "css-animation-playground",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "css-animation-playground.gvaste.dev", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+  },
+}

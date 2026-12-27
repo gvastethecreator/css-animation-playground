@@ -1,3 +1,4 @@
+import { useWords, useText } from '@/components/Language';
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { STAGE_STYLES } from '../types';
 import { KIND, ac, axisOf, fmt, vars, type Property } from '../utils/tones';
@@ -19,6 +20,8 @@ import StageImage from './StageImage';
 import { StagePrompt } from './StagePrompt';
 const ThreeCanvas = lazy(() => import('./ThreeCanvas'));
 export function Stage({ ed, rec }: TransportProps) {
+  const { word, term } = useWords();
+  const txt = useText();
   const { app, media, full, size, sample, tl, tool } = ed;
   const object = media.stageElement,
     style = STAGE_STYLES[app.stageStyle];
@@ -153,14 +156,14 @@ export function Stage({ ed, rec }: TransportProps) {
     showStageUI: false,
     willChangeString: 'transform,opacity,filter',
   };
-  const loading = <p className="model-status">Loading the model</p>;
+  const loading = <p className="model-status">{word('Loading the model')}</p>;
   return (
     <>
       {full && <StageStrip ed={ed} scale={s} zoom={zoom} />}
       <main
         ref={stage}
         className="stage"
-        aria-label="Stage"
+        aria-label={word('Stage')}
         style={vars({ '--stage-bg': app.stageStyle === 'Default' ? '#0c0c0c' : style.stage.background, '--c': color })}
         onDragEnter={files.handleDragEnter}
         onDragLeave={files.handleDragLeave}
@@ -273,7 +276,7 @@ export function Stage({ ed, rec }: TransportProps) {
                 <button
                   className="h"
                   key={i}
-                  title={KIND[tool][0] + ' corner ' + (i + 1)}
+                  title={term(KIND[tool][0]) + word(' corner ') + (i + 1)}
                   style={{ left: w / 2 + x + px, top: h / 2 + y + py }}
                   onPointerDown={(e) => start(e)}
                 />
@@ -294,8 +297,9 @@ export function Stage({ ed, rec }: TransportProps) {
         )}
         {full && (
           <div className="info">
-            View {Math.round(x)}, {Math.round(y)} Pivot {fmt(v.transformOriginX)}%, {fmt(v.transformOriginY)}%,{' '}
-            {fmt(v.transformOriginZ)}px Eye {fmt(v.perspectiveOriginX)}%, {fmt(v.perspectiveOriginY)}%
+            {txt('View', 'Vista')} {Math.round(x)}, {Math.round(y)} {word('Pivot')} {fmt(v.transformOriginX)}%,{' '}
+            {fmt(v.transformOriginY)}%, {fmt(v.transformOriginZ)}px {word('Eye')} {fmt(v.perspectiveOriginX)}%,{' '}
+            {fmt(v.perspectiveOriginY)}%
           </div>
         )}
         <RecordHud rec={rec} />

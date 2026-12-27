@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { useEffect, useState } from 'react';
 import { useEditor } from './hooks/useEditor';
 import { useRecorder } from './hooks/useRecorder';
@@ -14,6 +15,7 @@ import { ShortcutHelp } from './components/ShortcutHelp';
 import CodeOutputPanel, { engines } from './components/CodeOutputPanel';
 import { KIND, vars } from './utils/tones';
 export default function App() {
+  const { word, term } = useWords();
   const ed = useEditor(),
     rec = useRecorder(ed);
   const { app, doc, tl, full, media } = ed;
@@ -101,7 +103,7 @@ export default function App() {
         item.inert = false;
       });
       document
-        .querySelector<HTMLButtonElement>(ed.overlay === 'moves' ? '.movesb' : 'header button[title^="Keyboard"]')
+        .querySelector<HTMLButtonElement>(ed.overlay === 'moves' ? '.movesb' : 'header button[data-help]')
         ?.focus({ preventScroll: true });
     };
   }, [ed.overlay]);
@@ -142,7 +144,7 @@ export default function App() {
           <div className="mtabs">
             {(['nums', 'time', 'speed', 'code'] as const).map((k, i) => (
               <button key={k} onClick={() => ed.setPanel(k)} aria-pressed={ed.panel === k}>
-                {['Numbers', 'Time', 'Speed', 'Code'][i]}
+                {[word('Numbers'), word('Time'), word('Speed'), word('Code')][i]}
               </button>
             ))}
           </div>
@@ -156,10 +158,10 @@ export default function App() {
           <>
             <div className="tabs">
               <button aria-pressed={!code} onClick={() => ed.setPanel('speed')}>
-                Speed
+                {word('Speed')}
               </button>
               <button aria-pressed={code} onClick={() => ed.setPanel('code')}>
-                Code
+                {word('Code')}
               </button>
             </div>
             {!code && <SpeedPanel ed={ed} />}
@@ -184,7 +186,7 @@ export default function App() {
       </aside>
       {ed.overlay === 'moves' ? <MovesGallery ed={ed} /> : ed.overlay === 'keys' ? <ShortcutHelp ed={ed} /> : null}
       <div role="status" className={ed.notice && !ed.notice.includes('The animation is the same') ? 'toast' : 'sr'}>
-        {ed.notice}
+        {term(ed.notice)}
       </div>
     </div>
   );

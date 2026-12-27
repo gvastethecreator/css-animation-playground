@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -24,6 +25,7 @@ function dispose(group: THREE.Object3D) {
   });
 }
 export default function ThreeCanvas({ url, onError, pose: v, w, h, x, y, s }: Props) {
+  const { word } = useWords();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, set] = useState<'loading' | 'ready' | 'error'>('loading');
   const view = useRef<{
@@ -130,7 +132,9 @@ export default function ThreeCanvas({ url, onError, pose: v, w, h, x, y, s }: Pr
     <>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full pointer-events-none" />
       {state !== 'ready' && (
-        <p className="model-status">{state === 'loading' ? 'Loading the model' : 'That file could not be opened'}</p>
+        <p className="model-status">
+          {state === 'loading' ? word('Loading the model') : word('That file could not be opened')}
+        </p>
       )}
     </>
   );

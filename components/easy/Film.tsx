@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { Box, Film as VideoIcon, Image as ImageIcon } from 'lucide-react';
 import { STAGE_STYLES } from '../../types';
 import StageCube from '../StageCube';
@@ -13,6 +14,7 @@ import { getTransformString } from '../../utils/styleUtils';
 import { Transport, type TransportProps } from '../RecordHud';
 import { calc } from '../../utils/arithmetic';
 export function Options({ ed }: EditorProps) {
+  const { word } = useWords();
   return (
     <>
       <button
@@ -20,31 +22,32 @@ export function Options({ ed }: EditorProps) {
         aria-pressed={ed.tl.isLooping}
         onClick={() => ed.commit({ timelineIsLooping: !ed.tl.isLooping })}
       >
-        Loop
+        {word('Loop')}
       </button>
       <button
         className="t"
         aria-pressed={ed.tl.direction === 'alternate'}
         onClick={() => ed.commit({ timelineDirection: ed.tl.direction === 'normal' ? 'alternate' : 'normal' })}
       >
-        Back and forth
+        {word('Back and forth')}
       </button>
     </>
   );
 }
 export function TrackButtons({ ed, k }: { ed: EditorProps['ed']; k: EditorProps['ed']['rows'][number] }) {
+  const { word, term } = useWords();
   return (
     <>
       {(['solo', 'mute'] as const).map((a) => {
-        const name = a === 'solo' ? 'Solo' : 'Mute';
+        const name = a === 'solo' ? 'Solo' : word('Mute');
         return (
           <button
             key={a}
-            title={name + ' ' + label(k)}
+            title={name + ' ' + term(label(k))}
             aria-pressed={!!ed.doc.trackControls[k]?.[a]}
             onClick={() => ed.track(k, a)}
           >
-            {ed.full ? name[0] : name}
+            {ed.full ? (a === 'solo' ? 'S' : 'M') : name}
           </button>
         );
       })}
@@ -52,6 +55,7 @@ export function TrackButtons({ ed, k }: { ed: EditorProps['ed']; k: EditorProps[
   );
 }
 export function Film({ ed, rec }: TransportProps) {
+  const { word, term } = useWords();
   const { times, t, tracks, data, tl } = ed;
   const lane = useRef<HTMLDivElement>(null),
     [w, width] = useState(900),
@@ -68,7 +72,7 @@ export function Film({ ed, rec }: TransportProps) {
   const size = clamp(Math.min(...gap) - 14, 54, w < 450 ? 78 : 104);
   const count = w > 700 ? 8 : w > 200 ? 4 : 2;
   return (
-    <section className="film" aria-label="Poses in time">
+    <section className="film" aria-label={word('Poses in time')}>
       <div className="play">
         <Transport ed={ed} rec={rec} />
       </div>
@@ -78,7 +82,7 @@ export function Film({ ed, rec }: TransportProps) {
             <input
               key={tl.duration}
               className="v"
-              aria-label="Length in seconds"
+              aria-label={word('Length in seconds')}
               defaultValue={(tl.duration / 1000).toFixed(2)}
               onBlur={(e) => {
                 const v = calc(e.target.value, tl.duration / 1000);
@@ -90,20 +94,22 @@ export function Film({ ed, rec }: TransportProps) {
                 if (['Escape', 'Enter'].includes(e.key)) e.currentTarget.blur();
               }}
             />{' '}
-            s long
+            {word('s long')}
           </label>
           <Options ed={ed} />
           <button className="t" onClick={() => ed.add()}>
-            Add pose here
+            {word('Add pose here')}
           </button>
           <button className="t" onClick={() => ed.copy(true)}>
-            Copy pose
+            {word('Copy pose')}
           </button>
-          {ed.clip && <button onClick={() => ed.put()}>Paste</button>}
+          {ed.clip && <button onClick={() => ed.put()}>{word('Paste')}</button>}
           <div className="r">
-            <span className="say">Each dot is the same slice of time. Close together is slow, far apart is fast.</span>
+            <span className="say">
+              {word('Each dot is the same slice of time. Close together is slow, far apart is fast.')}
+            </span>
             <button className="t" onClick={() => ed.setTracks(!tracks)}>
-              {tracks ? 'Show poses' : 'Show every property'}
+              {tracks ? word('Show poses') : word('Show every property')}
             </button>
           </div>
         </div>
@@ -122,7 +128,7 @@ export function Film({ ed, rec }: TransportProps) {
           ))}
           {!times.length ? (
             <p className="em mt-8">
-              No poses yet. Press Record, or put the object where it starts and press Add pose here.
+              {word('No poses yet. Press Record, or put the object where it starts and press Add pose here.')}
             </p>
           ) : tracks ? (
             <div className="tracks">
@@ -140,7 +146,7 @@ export function Film({ ed, rec }: TransportProps) {
                       data-on={t === q.time ? '' : undefined}
                       data-sh={keyShape(q.easing || tl.easing)}
                       style={{ left: x(q.time) }}
-                      title={label(k) + ' ' + q.time + ' ms'}
+                      title={term(label(k)) + ' ' + q.time + ' ms'}
                       onClick={() => ed.seek(q.time)}
                     />
                   ))}
@@ -155,7 +161,7 @@ export function Film({ ed, rec }: TransportProps) {
                   return q.time <= time && a[a.indexOf(q) + 1]?.time >= times[i + 1];
                 });
                 const speeds = [...new Set(group.map((x) => x.q.easing || tl.easing))];
-                const name = speeds.length > 1 ? 'Several speeds' : nameOf(speeds[0] || tl.easing);
+                const name = speeds.length > 1 ? word('Several speeds') : term(nameOf(speeds[0] || tl.easing));
                 return (
                   <div key={time}>
                     <button
@@ -270,7 +276,7 @@ export function Film({ ed, rec }: TransportProps) {
                             }}
                           >
                             {object === 'text' ? (
-                              'ANIMATE'
+                              word('ANIMATE')
                             ) : object === 'model' ? (
                               <Box size={140} />
                             ) : ed.media.mediaType === 'video' && object === 'image' ? (

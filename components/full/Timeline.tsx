@@ -1,3 +1,4 @@
+import { useWords, useText } from '@/components/Language';
 import { useState, useLayoutEffect, useRef, type PointerEvent } from 'react';
 import { StepBack, StepForward, ChevronLeft, ChevronRight, SkipBack, Square } from 'lucide-react';
 import { TimelineGroup, TimelineRow } from './TimelineRow';
@@ -12,6 +13,8 @@ interface Props extends TransportProps {
   resize: (n: number) => void;
 }
 export function Timeline({ ed, rec, height, resize }: Props) {
+  const { word } = useWords();
+  const txt = useText();
   const { tl, t, fps } = ed;
   const ruler = useRef<HTMLDivElement>(null),
     rows = useRef<HTMLDivElement>(null);
@@ -92,12 +95,12 @@ export function Timeline({ ed, rec, height, resize }: Props) {
   const h = (n: number) => resize(clamp(n, 150, Math.max(150, innerHeight - 330)));
   const collapse = () => resize(height === 124 ? (innerHeight <= 820 ? 250 : 312) : 124);
   const buttons = [
-    ['First moment (Home)', SkipBack, () => ed.seek(0)],
-    ['Previous key (J)', StepBack, () => ed.jump(false)],
-    ['One frame back (←)', ChevronLeft, () => ed.step(-1)],
-    ['One frame on (→)', ChevronRight, () => ed.step(1)],
-    ['Next key (K)', StepForward, () => ed.jump(true)],
-    ['Stop', Square, () => ed.seek(0)],
+    [word('First moment (Home)'), SkipBack, () => ed.seek(0)],
+    [word('Previous key (J)'), StepBack, () => ed.jump(false)],
+    [word('One frame back (←)'), ChevronLeft, () => ed.step(-1)],
+    [word('One frame on (→)'), ChevronRight, () => ed.step(1)],
+    [word('Next key (K)'), StepForward, () => ed.jump(true)],
+    [word('Stop'), Square, () => ed.seek(0)],
   ] as const;
   const icons = buttons.map(([title, Icon, click]) => (
     <button className="ib" title={title} key={title} onClick={click}>
@@ -106,10 +109,10 @@ export function Timeline({ ed, rec, height, resize }: Props) {
   ));
   const ratio = Math.min(1, visible / tl.duration);
   return (
-    <section className="tl" data-folded={height === 124 || undefined} aria-label="Time">
+    <section className="tl" data-folded={height === 124 || undefined} aria-label={word('Time')}>
       <button
         className="grab"
-        title="Resize time"
+        title={word('Resize time')}
         onDoubleClick={collapse}
         onPointerDown={(e) => drag(e, (_, dy) => h(height - dy))}
         onKeyDown={(e) => {
@@ -127,19 +130,20 @@ export function Timeline({ ed, rec, height, resize }: Props) {
         <Scrub
           ed={ed}
           className="big"
-          title="Current time"
+          title={word('Current time')}
           value={t / 1000}
           digits={3}
           step={0.001}
           change={(s) => ed.seek(s * 1000)}
         />
         <span className="fr">
-          frame <b>{Math.round((t * fps) / 1000)}</b> of {Math.round((tl.duration * fps) / 1000)}
+          {txt('frame', 'cuadro')} <b>{Math.round((t * fps) / 1000)}</b> {txt('of', 'de')}{' '}
+          {Math.round((tl.duration * fps) / 1000)}
         </span>
         <Scrub
           ed={ed}
-          title="Length"
-          caption="Length"
+          title={word('Length')}
+          caption={word('Length')}
           value={tl.duration / 1000}
           digits={2}
           step={0.01}
@@ -160,15 +164,15 @@ export function Timeline({ ed, rec, height, resize }: Props) {
           aria-pressed={ed.doc.timelinePlayOnClick}
           onClick={() => ed.commit({ timelinePlayOnClick: !ed.doc.timelinePlayOnClick })}
         >
-          Play when clicked
+          {word('Play when clicked')}
         </button>
         <div className="sp" />
         <div className="zm">
-          <button title="Zoom out of time" onClick={() => magnify(0.75)}>
+          <button title={word('Zoom out of time')} onClick={() => magnify(0.75)}>
             −
           </button>
-          <button onClick={() => setZoom(undefined)}>All</button>
-          <button title="Zoom in on time" onClick={() => magnify(1.33)}>
+          <button onClick={() => setZoom(undefined)}>{word('All')}</button>
+          <button title={word('Zoom in on time')} onClick={() => magnify(1.33)}>
             +
           </button>
         </div>
@@ -178,19 +182,19 @@ export function Timeline({ ed, rec, height, resize }: Props) {
           {ed.picked.length ? (
             <>
               <span>
-                {ed.picked.length} {ed.picked.length === 1 ? 'key' : 'keys'}
+                {ed.picked.length} {ed.picked.length === 1 ? txt('key', 'clave') : txt('keys', 'claves')}
               </span>
-              <button onClick={() => ed.copy()}>Copy</button>
-              <button onClick={ed.repeat}>Repeat</button>
-              <button onClick={() => ed.remove()}>Remove</button>
+              <button onClick={() => ed.copy()}>{word('Copy')}</button>
+              <button onClick={ed.repeat}>{word('Repeat')}</button>
+              <button onClick={() => ed.remove()}>{word('Remove')}</button>
             </>
           ) : (
             <>
-              <button onClick={() => ed.copy(true)}>Copy pose</button>
-              <button onClick={() => ed.add(true)}>Key all</button>
+              <button onClick={() => ed.copy(true)}>{word('Copy pose')}</button>
+              <button onClick={() => ed.add(true)}>{word('Key all')}</button>
             </>
           )}
-          {ed.clip && <button onClick={() => ed.put()}>Paste</button>}
+          {ed.clip && <button onClick={() => ed.put()}>{word('Paste')}</button>}
         </div>
         <div
           ref={ruler}
@@ -211,7 +215,7 @@ export function Timeline({ ed, rec, height, resize }: Props) {
           })}
           <button
             className="end"
-            title="Length · Alt stretches the animation"
+            title={word('Length · Alt stretches the animation')}
             style={{ left: x(tl.duration) }}
             onPointerDown={(e) => {
               ed.begin();
@@ -239,7 +243,9 @@ export function Timeline({ ed, rec, height, resize }: Props) {
         <TimelineRow {...props} keys={[]} />
         {!ed.rows.length && (
           <p className="em">
-            Nothing moves yet. Press the diamond beside any number, or go to Easy and record it with your hand.
+            {word(
+              'Nothing moves yet. Press the diamond beside any number, or go to Easy and record it with your hand.',
+            )}
           </p>
         )}
         {(Object.keys(KIND) as Kind[]).map((kind) => {

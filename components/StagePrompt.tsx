@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { Box, UploadCloud } from 'lucide-react';
 
 interface Props {
@@ -6,6 +7,7 @@ interface Props {
 }
 
 export function StagePrompt({ kind, onSwitchToThreeJs }: Props) {
+  const { word } = useWords();
   const model = kind === 'model';
   return (
     <button
@@ -14,10 +16,18 @@ export function StagePrompt({ kind, onSwitchToThreeJs }: Props) {
     >
       {onSwitchToThreeJs ? <Box aria-hidden /> : <UploadCloud aria-hidden />}
       <span aria-hidden>
-        {onSwitchToThreeJs ? 'Preview your 3D model' : model ? 'Drop a GLB or GLTF here' : 'Drop an image or WebM here'}
+        {onSwitchToThreeJs
+          ? word('Preview your 3D model')
+          : model
+            ? word('Drop a GLB or GLTF here')
+            : word('Drop an image or WebM here')}
       </span>
       <strong>
-        {onSwitchToThreeJs ? 'Switch to Three.js' : model ? 'Choose a model' : 'Choose an image or video'}
+        {onSwitchToThreeJs
+          ? word('Switch to Three.js')
+          : model
+            ? word('Choose a model')
+            : word('Choose an image or video')}
       </strong>
     </button>
   );

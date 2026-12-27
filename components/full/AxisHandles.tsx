@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import type { PointerEvent } from 'react';
 import type { EditorProps } from '../../hooks/useEditor';
 import { AXIS, label, type Axis, type Property, range } from '../../utils/tones';
@@ -11,6 +12,7 @@ interface Props extends EditorProps {
   start: (e: PointerEvent, k: Property, delta: (dx: number, dy: number) => number) => void;
 }
 export function AxisHandles({ ed, w, h, x, y, s, start }: Props) {
+  const { word, term } = useWords();
   const { v, size, tool } = ed,
     [W, H] = size;
   const pivot = [(v.transformOriginX / 100 - 0.5) * W, (v.transformOriginY / 100 - 0.5) * H, v.transformOriginZ];
@@ -89,7 +91,7 @@ export function AxisHandles({ ed, w, h, x, y, s, start }: Props) {
             stroke={c}
             fill={c}
             role="button"
-            aria-label={label(k) + ' handle'}
+            aria-label={term(label(k)) + word(' handle')}
             tabIndex={0}
             onKeyDown={(e) => {
               if (e.key.startsWith('Arrow')) {

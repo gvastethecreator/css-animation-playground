@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { memo, useState, useMemo } from 'react';
 import { X } from 'lucide-react';
 import { ANIMATION_PRESETS, defaultTransformState, type PresetAnimationName } from '../types';
@@ -14,6 +15,7 @@ interface TileProps {
   load: (name: PresetAnimationName) => void;
 }
 const Tile = memo(function Tile({ name, active, hover, load }: TileProps) {
+  const { term } = useWords();
   const p = ANIMATION_PRESETS[name],
     kinds = [...new Set(Object.keys(p.animationData).map(kindOf))];
   const { previewTransforms } = usePreviewAnimator(active ? name : null, defaultTransformState);
@@ -60,7 +62,7 @@ const Tile = memo(function Tile({ name, active, hover, load }: TileProps) {
         />
       </svg>
       <div className="mn">
-        {name[0] + name.slice(1).toLowerCase()}
+        {term(name) === name ? name[0] + name.slice(1).toLowerCase() : term(name)}
         <em>
           {kinds.map((k) => (
             <KindIcon kind={k} key={k} size={14} />
@@ -71,26 +73,27 @@ const Tile = memo(function Tile({ name, active, hover, load }: TileProps) {
   );
 });
 export function MovesGallery({ ed }: EditorProps) {
+  const { word, term } = useWords();
   const [query, search] = useState(''),
     [hovered, hover] = useState<PresetAnimationName | null>(null);
-  const names = (Object.keys(ANIMATION_PRESETS) as PresetAnimationName[]).filter((n) =>
-    n.toLowerCase().includes(query.toLowerCase()),
+  const names = (Object.keys(ANIMATION_PRESETS) as PresetAnimationName[]).filter(
+    (n) => term(n).toLowerCase().includes(query.toLowerCase()) || n.toLowerCase().includes(query.toLowerCase()),
   );
   return (
-    <section className="moves" role="dialog" aria-label="Moves">
+    <section className="moves" role="dialog" aria-label={word('Moves')}>
       <div className="bar">
-        <h2>Start from a move</h2>
+        <h2>{word('Start from a move')}</h2>
         <input
           autoFocus
-          placeholder="Find one"
-          aria-label="Find one"
+          placeholder={word('Find one')}
+          aria-label={word('Find one')}
           value={query}
           onChange={(e) => search(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Escape') ed.open(null);
           }}
         />
-        <button className="ib ml-auto" title="Close" onClick={() => ed.open(null)}>
+        <button className="ib ml-auto" title={word('Close')} onClick={() => ed.open(null)}>
           <X size={19} />
         </button>
       </div>
@@ -99,7 +102,7 @@ export function MovesGallery({ ed }: EditorProps) {
           <Tile key={name} name={name} active={!ed.reduced && hovered === name} hover={hover} load={ed.load} />
         ))}
       </div>
-      {!names.length && <p>No matching moves</p>}
+      {!names.length && <p>{word('No matching moves')}</p>}
     </section>
   );
 }

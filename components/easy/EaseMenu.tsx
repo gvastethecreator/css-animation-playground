@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { useEffect, useRef } from 'react';
 import { speed, bez } from '../../utils/easingFunctions';
 import type { EngineConfig } from '../../types';
@@ -34,6 +35,7 @@ interface Props {
   left: string;
 }
 export function EaseMenu({ e, config, choose, close, left }: Props) {
+  const { word, term } = useWords();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const outside = (p: PointerEvent) => {
@@ -50,17 +52,17 @@ export function EaseMenu({ e, config, choose, close, left }: Props) {
     };
   }, [close]);
   return (
-    <div className="easep" role="dialog" aria-label="Speed" ref={ref} style={{ left }}>
+    <div className="easep" role="dialog" aria-label={word('Speed')} ref={ref} style={{ left }}>
       {choices.map((s) => (
         <button key={s} aria-pressed={s === e} onClick={() => choose(s)}>
           <svg viewBox="-2 -24 104 106" width="50" height="42">
             <polyline points={curve(s, config)} fill="none" stroke="currentColor" strokeWidth="2.5" />
           </svg>
-          {nameOf(s)}
+          {term(nameOf(s))}
         </button>
       ))}
       <label>
-        Your curve
+        {word('Your curve')}
         <input
           defaultValue={e.startsWith('cubic') ? e : 'cubic-bezier(0.34, 1.2, 0.64, 1)'}
           onKeyDown={(p) => {

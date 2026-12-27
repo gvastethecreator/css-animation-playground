@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { useRef, useState } from 'react';
 import { defaultTransformState } from '../../types';
 import { ac, axisOf, label, range, fmt, vars, unsupported } from '../../utils/tones';
@@ -107,6 +108,7 @@ interface Props extends FieldProps {
   plain?: boolean;
 }
 export function NumberField({ ed, k, caption, plain }: Props) {
+  const { word, term } = useWords();
   const r = range(k)!;
   const disabled = ed.three && unsupported(k),
     value = Number(ed.v[k]);
@@ -115,15 +117,15 @@ export function NumberField({ ed, k, caption, plain }: Props) {
     <div
       className="field"
       data-off={disabled ? '' : undefined}
-      title={disabled ? 'Three.js has no equivalent' : label(k)}
+      title={disabled ? word('Three.js has no equivalent') : term(label(k))}
       style={vars({ '--c': ac(k), '--p': (value / r[2]) * 100 + '%' })}
       data-st={state({ ed, k })}
       data-bar={r[1] === 0 && !k.startsWith('scale') ? '' : undefined}
     >
       <Scrub
         ed={ed}
-        title={label(k)}
-        caption={plain ? undefined : (caption ?? axis ?? label(k))}
+        title={term(label(k))}
+        caption={plain ? undefined : (caption ?? axis ?? term(label(k)))}
         value={value}
         step={r[3]}
         change={(n) => ed.number(k, n)}

@@ -1,5 +1,6 @@
 import { it, expect, vi, beforeEach } from 'vite-plus/test';
 import { render, screen, fireEvent, renderHook, act } from '@testing-library/react';
+import { Language } from '../components/Language';
 import { StagePrompt } from '../components/StagePrompt';
 import { useEditor } from '../hooks/useEditor';
 import { useAppStore } from '../store/useAppStore';
@@ -15,6 +16,11 @@ it('switches modes without altering the document, clipboard or undo stack', () =
   act(() => result.current.number('translateX', 82));
   act(() => result.current.copy(true));
   const saved = localStorage.getItem('css3d-playground-state');
+  render(<Language />);
+  fireEvent.click(screen.getByLabelText('Español'));
+  expect(document.documentElement.lang).toBe('es');
+  expect(localStorage.getItem('css3d-playground-state')).toBe(saved);
+  fireEvent.click(screen.getByLabelText('English'));
   for (let i = 0; i < 20; i++) {
     act(() => result.current.mode('full'));
     act(() => result.current.mode('easy'));

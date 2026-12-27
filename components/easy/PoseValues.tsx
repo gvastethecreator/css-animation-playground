@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { useState } from 'react';
 import type { EditorProps } from '../../hooks/useEditor';
 import { label, ac, range, properties, fmt, vars, type Property } from '../../utils/tones';
@@ -7,6 +8,7 @@ interface ValueProps extends EditorProps {
   k: Property;
 }
 function Value({ ed, k }: ValueProps) {
+  const { word, term } = useWords();
   const [draft, type] = useState<string>();
   const [, min, max, step, unit] = range(k)!,
     v = Number(ed.v[k]);
@@ -19,7 +21,7 @@ function Value({ ed, k }: ValueProps) {
         min={min}
         max={max}
         step={step}
-        aria-label={label(k)}
+        aria-label={term(label(k))}
         value={v}
         onPointerDown={ed.begin}
         onPointerUp={ed.end}
@@ -29,7 +31,7 @@ function Value({ ed, k }: ValueProps) {
       <input
         type="text"
         value={draft ?? fmt(v) + unit}
-        aria-label={label(k) + ' value'}
+        aria-label={term(label(k)) + word(' value')}
         onFocus={(e) => {
           type(fmt(v));
           e.target.select();
@@ -48,7 +50,7 @@ function Value({ ed, k }: ValueProps) {
       />
       <button
         className="x"
-        title={'Stop animating ' + label(k)}
+        title={word('Stop animating ') + term(label(k))}
         onClick={() => ed.remove(ed.all.filter((x) => x.k === k))}
       >
         ×
@@ -57,11 +59,12 @@ function Value({ ed, k }: ValueProps) {
   );
 }
 export function PoseValues({ ed }: EditorProps) {
+  const { word, term } = useWords();
   const i = ed.times.indexOf(ed.t);
   return (
     <section className="vals">
       <h2>
-        {i >= 0 ? 'Pose ' + (i + 1) : ed.times.length ? 'Between poses' : 'Still'}
+        {i >= 0 ? 'Pose ' + (i + 1) : ed.times.length ? word('Between poses') : word('Still')}
         <i>{(ed.t / 1000).toFixed(2)} s</i>
       </h2>
       {ed.rows
@@ -71,7 +74,7 @@ export function PoseValues({ ed }: EditorProps) {
         ))}
       <select
         className="add"
-        aria-label="Add a property"
+        aria-label={word('Add a property')}
         value=""
         onChange={(e) => {
           const k = e.target.value as Property;
@@ -79,13 +82,13 @@ export function PoseValues({ ed }: EditorProps) {
         }}
       >
         <option value="" disabled>
-          Add a property
+          {word('Add a property')}
         </option>
         {properties
           .filter((k) => range(k) && !ed.rows.includes(k))
           .map((k) => (
             <option key={k} value={k}>
-              {label(k)}
+              {term(label(k))}
             </option>
           ))}
       </select>

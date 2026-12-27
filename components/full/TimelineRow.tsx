@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { memo, type PointerEvent } from 'react';
 import type { EditorProps } from '../../hooks/useEditor';
 import { drag } from '../../hooks/useScrub';
@@ -52,12 +53,13 @@ const Line = memo(function Line({ row, scale, start, config, ease }: LineProps) 
   );
 });
 export function TimelineRow({ ed, keys, scale, start, box, group, collapsed, fold }: RowProps) {
+  const { word, term } = useWords();
   const k = keys[0],
     pose = !k;
   const items = ed.all.filter((x) => pose || keys.includes(x.k));
   const times = [...new Set(items.map((x) => x.q.time))].sort((a, b) => a - b);
   const x = (t: number) => 18 + (t - start) * scale;
-  const category = pose ? 'Poses' : group ? KIND[kindOf(k)][0] : label(k);
+  const category = pose ? 'Poses' : group ? term(KIND[kindOf(k)][0]) : term(label(k));
   function choose(list: Entry[], sum: boolean) {
     const next = sum ? [...ed.picked, ...list] : list;
     ed.select([...new Set(next.map((a) => a.q.id))]);
@@ -121,15 +123,19 @@ export function TimelineRow({ ed, keys, scale, start, box, group, collapsed, fol
             ) : (
               <KindIcon kind={kindOf(k)} />
             )}
-            <span title={label(k)}>
-              {axisOf(k) && ed.rows.filter((p) => kindOf(p) === kindOf(k)).length > 1 ? <b>{axisOf(k)}</b> : label(k)}
+            <span title={term(label(k))}>
+              {axisOf(k) && ed.rows.filter((p) => kindOf(p) === kindOf(k)).length > 1 ? (
+                <b>{axisOf(k)}</b>
+              ) : (
+                term(label(k))
+              )}
             </span>
             {range(k) ? (
               <NumberField ed={ed} k={k} plain />
             ) : typeof ed.v[k] === 'string' ? (
               <em style={{ background: String(ed.v[k]) }} />
             ) : (
-              <em className="yn">{ed.v[k] ? 'On' : 'Off'}</em>
+              <em className="yn">{ed.v[k] ? word('On') : word('Off')}</em>
             )}
             <TrackButtons ed={ed} k={k} />
           </>

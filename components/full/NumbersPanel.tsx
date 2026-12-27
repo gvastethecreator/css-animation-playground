@@ -1,3 +1,4 @@
+import { useWords } from '@/components/Language';
 import { VIEW_PRESETS } from '../../types';
 import { parseRgba } from '../../utils/mathUtils';
 import type { EditorProps } from '../../hooks/useEditor';
@@ -8,6 +9,7 @@ import { NumberField, Scrub } from './NumberField';
 import { KeyDiamond, type FieldProps } from './KeyDiamond';
 import { NinePoints } from './NinePoints';
 function Color({ ed, k }: FieldProps) {
+  const { word, term } = useWords();
   const [r, g, b, a] = parseRgba(String(ed.v[k]));
   const hex = '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('');
   return (
@@ -18,7 +20,7 @@ function Color({ ed, k }: FieldProps) {
         <input
           type="color"
           disabled={ed.three && unsupported(k)}
-          aria-label={label(k)}
+          aria-label={term(label(k))}
           value={hex}
           onFocus={ed.begin}
           onBlur={ed.end}
@@ -31,7 +33,7 @@ function Color({ ed, k }: FieldProps) {
       <Scrub
         ed={ed}
         disabled={ed.three && unsupported(k)}
-        title={label(k) + ' opacity'}
+        title={term(label(k)) + word(' opacity')}
         value={a * 100}
         step={1}
         caption="%"
@@ -41,6 +43,7 @@ function Color({ ed, k }: FieldProps) {
   );
 }
 function Switch({ ed, k }: FieldProps) {
+  const { word, term } = useWords();
   const flag = enabledKey(k) ?? k;
   return (
     <button
@@ -49,24 +52,25 @@ function Switch({ ed, k }: FieldProps) {
       aria-pressed={!!ed.v[flag]}
       onClick={() => ed.edit({ [flag]: !ed.v[flag] })}
     >
-      {k === 'dropShadowX' ? 'Shadow' : label(k)}
+      {k === 'dropShadowX' ? word('Shadow') : term(label(k))}
     </button>
   );
 }
 export function NumbersPanel({ ed }: EditorProps) {
+  const { word, term } = useWords();
   const { app, media, three } = ed,
     object = media.stageElement;
   const fields = (kind: 'move' | 'turn' | 'scale' | 'skew' | 'pivot' | 'camera') =>
     properties
       .filter((k) => kindOf(k) === kind)
-      .map((k) => <NumberField key={k} ed={ed} k={k} caption={kind === 'camera' ? label(k) : undefined} />);
+      .map((k) => <NumberField key={k} ed={ed} k={k} caption={kind === 'camera' ? term(label(k)) : undefined} />);
   return (
-    <aside className="ins" aria-label="Numbers">
+    <aside className="ins" aria-label={word('Numbers')}>
       <div className="g" style={vars({ '--c': KIND.object[1] })}>
         <h3>
           <span className="gt">
             <KindIcon kind="object" />
-            {objects[object]}
+            {term(objects[object])}
           </span>
         </h3>
         {object === 'card' ? (
@@ -75,7 +79,7 @@ export function NumbersPanel({ ed }: EditorProps) {
             aria-pressed={app.uiState.isExploded}
             onClick={() => app.setUiState({ isExploded: !app.uiState.isExploded })}
           >
-            Pull its layers apart
+            {word('Pull its layers apart')}
           </button>
         ) : object === 'cube' ? (
           <div className="ln2">
@@ -90,8 +94,8 @@ export function NumbersPanel({ ed }: EditorProps) {
           <>
             <div className="v">
               <NumberField ed={ed} k="fontSize" />
-              <NumberField ed={ed} k="letterSpacing" caption="Gap" />
-              <NumberField ed={ed} k="fontWeight" caption="Wt" />
+              <NumberField ed={ed} k="letterSpacing" caption={word('Gap')} />
+              <NumberField ed={ed} k="fontWeight" caption={word('Wt')} />
             </div>
             <Color ed={ed} k="textColor" />
           </>
@@ -106,16 +110,16 @@ export function NumbersPanel({ ed }: EditorProps) {
               </div>
             )}
             <button className="tx" onClick={() => document.getElementById('media-file')?.click()}>
-              {media.hasMedia ? 'Change' : 'Choose a file'}
+              {media.hasMedia ? word('Change') : word('Choose a file')}
             </button>
             {media.hasMedia && (
               <button className="tx" onClick={media.handleFileRemove}>
-                Remove it
+                {word('Remove it')}
               </button>
             )}
             {object === 'model' && (
               <button className="tx" disabled={media.isLoadingModel} onClick={media.handleLoadRandomModel}>
-                Random model
+                {word('Random model')}
               </button>
             )}
           </>
@@ -131,11 +135,11 @@ export function NumbersPanel({ ed }: EditorProps) {
           <h3>
             <button className="gt" onClick={() => ed.setTool(kind)}>
               <KindIcon kind={kind} />
-              {KIND[kind][0]}
+              {term(KIND[kind][0])}
             </button>
             {kind === 'scale' && (
               <button className="lk" aria-pressed={ed.linked} onClick={() => ed.link(!ed.linked)}>
-                {ed.linked ? 'Together' : 'Apart'}
+                {ed.linked ? word('Together') : word('Apart')}
               </button>
             )}
           </h3>
@@ -147,10 +151,10 @@ export function NumbersPanel({ ed }: EditorProps) {
           <h3>
             <span className="gt">
               <KindIcon kind={kind} />
-              {KIND[kind][0]}
+              {term(KIND[kind][0])}
             </span>
             <button className="lk" onClick={() => ed.focus(kind === 'pivot' ? 'pivot' : 'eye')}>
-              {kind === 'pivot' ? 'Center on it' : 'Center on its eye'}
+              {kind === 'pivot' ? word('Center on it') : word('Center on its eye')}
             </button>
           </h3>
           <div className="pv">
@@ -161,7 +165,7 @@ export function NumbersPanel({ ed }: EditorProps) {
             <div className="vw">
               {Object.keys(VIEW_PRESETS).map((n, i) => (
                 <button key={n} onClick={() => ed.preset(n)}>
-                  {['Front', 'Iso', 'Top', 'Side'][i]}
+                  {[word('Front'), 'Iso', word('Top'), word('Side')][i]}
                 </button>
               ))}
             </div>
@@ -174,12 +178,12 @@ export function NumbersPanel({ ed }: EditorProps) {
           className="g"
           style={vars({ '--c': KIND[kind][1] })}
           data-off={three && kind !== 'opacity' ? '' : undefined}
-          title={three && kind !== 'opacity' ? 'Three.js has no equivalent' : undefined}
+          title={three && kind !== 'opacity' ? word('Three.js has no equivalent') : undefined}
         >
           <h3>
             <span className="gt">
               <KindIcon kind={kind} />
-              {KIND[kind][0]}
+              {term(KIND[kind][0])}
             </span>
           </h3>
           {properties
@@ -196,7 +200,7 @@ export function NumbersPanel({ ed }: EditorProps) {
               <Color ed={ed} k="dropShadowColor" />
               <div className="v mt-2">
                 {(['dropShadowX', 'dropShadowY', 'dropShadowBlur'] as const).map((k) => (
-                  <NumberField key={k} ed={ed} k={k} caption={k === 'dropShadowBlur' ? 'Blur' : undefined} />
+                  <NumberField key={k} ed={ed} k={k} caption={k === 'dropShadowBlur' ? word('Blur') : undefined} />
                 ))}
               </div>
             </>
