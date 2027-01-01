@@ -198,8 +198,8 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       '@fontsource-variable/spline-sans-mono':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       gsap:
         specifier: ^3.15.1
         version: 3.15.1
@@ -256,8 +256,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
       trayserve:
-        specifier: ^0.1.3
-        version: 0.1.3
+        specifier: ^0.1.5
+        version: 0.1.5
       typescript:
         specifier: ~7.1.2
         version: 7.1.2
@@ -303,8 +303,8 @@ packages:
   '@fontsource-variable/host-grotesk@6.0.0':
     resolution: {integrity: sha512-BIO11AJH0lXGrXncMfbYgnuOhUuu64aiYlIEyf7gTbxu7IUvg8guq1WSX+CtT53ytFTkL+JTeEEHWlKC5UdvgQ==}
 
-  '@fontsource-variable/spline-sans-mono@6.0.0':
-    resolution: {integrity: sha512-GQ1v6iYbDKQRM9Id0+q09VMWopFZUOI4lttgTf1CcVEcFN0iYlX5ammF1kjeEsgxZzX1iqWCvXKxIV1ocdHAnw==}
+  '@fontsource-variable/spline-sans-mono@6.0.1':
+    resolution: {integrity: sha512-UJbWEMOmrYJa3h0aYTyJhmkBd2FVuESf14aGi2XDtECVjuJNKmPADD/UmlWdKrzi7Wbi6GTzOuZIkTPDUPqgJA==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1549,8 +1549,8 @@ packages:
     resolution: {integrity: sha512-BcDSDW+SIGWVOns1Zm6Yg91q9AEj7eaID0QDY9oIqJD1A8dscNwMcl9Sms2DeuWCNov1X0/oXanHGYQBSLwZsg==}
     engines: {node: ^22.14.0 || >=24.0.0}
 
-  trayserve@0.1.3:
-    resolution: {integrity: sha512-fUc0c2kkx5CuH+6ClRq5y95JZfXFAJ3zXlZF/fXJ1FYKR6BsmXpSsZNVWWo/2cb+VvpP8yEh5LpzlGQJ8MV9Wg==}
+  trayserve@0.1.5:
+    resolution: {integrity: sha512-JKIgMGrv4A7SAGGvWWVKBWPQ5dTHnvAl+KJJwgkx04VhRXm43cnyS7jxRK5o1cQlL7mfAu1V8WGjnrQJS2XaUQ==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -1721,7 +1721,7 @@ snapshots:
 
   '@fontsource-variable/host-grotesk@6.0.0': {}
 
-  '@fontsource-variable/spline-sans-mono@6.0.0': {}
+  '@fontsource-variable/spline-sans-mono@6.0.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -2592,7 +2592,7 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  trayserve@0.1.3: {}
+  trayserve@0.1.5: {}
 
   tsrs@7.1.0:
     optionalDependencies:
