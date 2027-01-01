@@ -247,8 +247,8 @@ importers:
         specifier: 6.4.0
         version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2))
       animejs:
-        specifier: 3.2.2
-        version: 3.2.2
+        specifier: 5.1.0
+        version: 5.1.0(@types/three@0.188.0)(three@0.188.0)
       jsdom:
         specifier: 31.3.0
         version: 31.3.0
@@ -1129,8 +1129,16 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  animejs@3.2.2:
-    resolution: {integrity: sha512-Ao95qWLpDPXXM+WrmwcKbl6uNlC5tjnowlaRYtuVDHHoygjtIPfDUoK9NthrlZsQSKjZXlmji2TrBUAVbiH0LQ==}
+  animejs@5.1.0:
+    resolution: {integrity: sha512-T/4rpAwK5rkdZ5qtmMThPm5nW1pkFvPRWN2iU3Inqp4LfJSwGdLCx+keG13hAxbiar9I6EdcIBe7lP5DdzrOsg==}
+    peerDependencies:
+      '@types/three': '>=0.150.0'
+      three: '>=0.150.0'
+    peerDependenciesMeta:
+      '@types/three':
+        optional: true
+      three:
+        optional: true
 
   ansi-regex@5.0.1:
     resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
@@ -2237,7 +2245,10 @@ snapshots:
   '@yuku-toolchain/win32-x64@0.30.2':
     optional: true
 
-  animejs@3.2.2: {}
+  animejs@5.1.0(@types/three@0.188.0)(three@0.188.0):
+    optionalDependencies:
+      '@types/three': 0.188.0
+      three: 0.188.0
 
   ansi-regex@5.0.1: {}
 
